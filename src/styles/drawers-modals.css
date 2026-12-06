@@ -1,0 +1,604 @@
+/* Slide-Over TIA Portal Tag Inspector Drawer */
+.tia-drawer {
+  position: fixed;
+  top: 8.2rem;
+  right: 1.6rem;
+  bottom: 13.6rem;
+  width: min(76rem, calc(100vw - 3.2rem));
+  max-width: calc(100vw - 3.2rem);
+  background: rgba(10, 27, 46, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border-strong);
+  border-radius: 1rem;
+  padding: 1.25rem 1.45rem;
+  box-shadow: 0 1.8rem 4.5rem rgba(4, 12, 22, 0.68);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(108%);
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease;
+}
+
+.tia-drawer.open {
+  pointer-events: auto;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(92, 168, 224, 0.24);
+}
+
+.drawer-title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.drawer-title {
+  font-size: 1.56rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.drawer-sub {
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  color: var(--accent-aqua-soft);
+}
+
+.drawer-close {
+  background: rgba(31, 120, 180, 0.28);
+  border: 1px solid rgba(92, 168, 224, 0.42);
+  color: var(--text-primary);
+  border-radius: 0.5rem;
+  padding: 0.36rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.drawer-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.filter-tab {
+  border: 1px solid rgba(92, 168, 224, 0.28);
+  background: rgba(18, 45, 74, 0.65);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 1.04rem;
+  padding: 0.32rem 0.68rem;
+  border-radius: 0.44rem;
+  cursor: pointer;
+}
+
+.filter-tab.active {
+  background: rgba(41, 182, 246, 0.28);
+  border-color: var(--accent-aqua);
+  color: #ffffff;
+}
+
+.export-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.export-btn {
+  border: 1px solid rgba(41, 182, 246, 0.5);
+  background: rgba(25, 84, 134, 0.7);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 1.04rem;
+  font-weight: 600;
+  padding: 0.36rem 0.78rem;
+  border-radius: 0.46rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.export-btn:hover {
+  background: rgba(41, 182, 246, 0.42);
+}
+
+.tia-table-wrap {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid rgba(92, 168, 224, 0.22);
+  border-radius: 0.65rem;
+  background: rgba(6, 18, 31, 0.72);
+}
+
+.tia-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 1.12rem;
+}
+
+.tia-table thead th {
+  position: sticky;
+  top: 0;
+  background: rgba(13, 36, 60, 0.98);
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-align: left;
+  padding: 0.62rem 0.75rem;
+  border-bottom: 1px solid rgba(92, 168, 224, 0.3);
+  font-size: 1.02rem;
+}
+
+.tia-table tbody td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid rgba(92, 168, 224, 0.12);
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.tia-tag-name {
+  color: #7dd3fc;
+  font-weight: 600;
+}
+
+.tia-s7-addr {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.tia-type {
+  color: var(--text-secondary);
+  font-size: 1.02rem;
+}
+
+.tia-val-ro {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.tia-val-bool-true {
+  color: #4ade80;
+  font-weight: 600;
+}
+
+.tia-val-bool-false {
+  color: #f87171;
+  font-weight: 600;
+}
+
+.tia-edit-input {
+  width: 7.4rem;
+  padding: 0.24rem 0.42rem;
+  border-radius: 0.38rem;
+  border: 1px solid rgba(92, 168, 224, 0.42);
+  background: rgba(11, 29, 48, 0.9);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  text-align: right;
+}
+
+.tia-edit-btn {
+  padding: 0.24rem 0.65rem;
+  border-radius: 0.38rem;
+  border: 1px solid rgba(92, 168, 224, 0.42);
+  background: rgba(24, 62, 98, 0.75);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 1.04rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tia-edit-btn.on {
+  border-color: rgba(22, 199, 73, 0.58);
+  background: rgba(22, 199, 73, 0.22);
+  color: #7cff9c;
+}
+
+.tia-edit-btn.off {
+  border-color: rgba(229, 57, 53, 0.58);
+  background: rgba(229, 57, 53, 0.22);
+  color: #fca5a5;
+}
+
+.drawer-foot-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 1.02rem;
+  color: var(--text-secondary);
+}
+
+.dir-badge,
+.qual-badge {
+  display: inline-block;
+  padding: 0.14rem 0.48rem;
+  border-radius: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.dir-badge.in {
+  background: rgba(41, 182, 246, 0.16);
+  color: #7dd3fc;
+  border: 1px solid rgba(41, 182, 246, 0.38);
+}
+
+.dir-badge.out {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+.dir-badge.inout {
+  background: rgba(168, 85, 247, 0.18);
+  color: #d8b4fe;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+}
+
+.qual-badge.good {
+  background: rgba(22, 199, 73, 0.18);
+  color: #6ee7b7;
+  border: 1px solid rgba(22, 199, 73, 0.45);
+}
+
+.qual-badge.simulated {
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+}
+
+.qual-badge.uncertain {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.48);
+}
+
+.qual-badge.bad {
+  background: rgba(229, 57, 53, 0.24);
+  color: #fca5a5;
+  border: 1px solid rgba(229, 57, 53, 0.55);
+}
+
+.tia-ts {
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+  white-space: nowrap;
+}
+
+/* Stage 6 PLC Communication & Authorization Modals */
+.plc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 12, 22, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.6rem;
+}
+
+.plc-modal-backdrop.open {
+  display: flex;
+}
+
+.plc-modal {
+  width: min(68rem, 96vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: rgba(11, 29, 49, 0.98);
+  border: 1px solid var(--card-border-strong);
+  border-radius: 1.1rem;
+  padding: 1.5rem 1.7rem;
+  box-shadow: 0 2rem 5rem rgba(2, 8, 16, 0.78);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  user-select: text;
+}
+
+.plc-modal.compact {
+  width: min(44rem, 94vw);
+}
+
+.plc-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(92, 168, 224, 0.28);
+}
+
+.plc-modal-title {
+  font-size: 1.72rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.plc-modal-sub {
+  font-family: var(--font-mono);
+  font-size: 1.06rem;
+  color: var(--accent-aqua-soft);
+}
+
+.plc-banner {
+  padding: 0.75rem 1rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(41, 182, 246, 0.45);
+  background: rgba(18, 52, 84, 0.65);
+  font-size: 1.16rem;
+  line-height: 1.38;
+  color: var(--text-primary);
+}
+
+.plc-banner.warn {
+  border-color: rgba(245, 158, 11, 0.58);
+  background: rgba(120, 53, 15, 0.42);
+  color: #fde68a;
+}
+
+.plc-banner.fault {
+  border-color: rgba(239, 68, 68, 0.62);
+  background: rgba(127, 29, 29, 0.45);
+  color: #fecaca;
+}
+
+.plc-banner.good {
+  border-color: rgba(22, 199, 73, 0.55);
+  background: rgba(12, 83, 38, 0.42);
+  color: #bbf7d0;
+}
+
+.plc-section {
+  border: 1px solid rgba(92, 168, 224, 0.24);
+  border-radius: 0.75rem;
+  padding: 1rem 1.15rem;
+  background: rgba(7, 21, 36, 0.62);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.plc-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: #bae6fd;
+}
+
+.plc-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.plc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.26rem;
+}
+
+.plc-field.span-2 {
+  grid-column: span 2;
+}
+
+.plc-field.span-3 {
+  grid-column: span 3;
+}
+
+.plc-field label {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--text-secondary);
+}
+
+.plc-input,
+.plc-select {
+  width: 100%;
+  padding: 0.46rem 0.65rem;
+  border-radius: 0.48rem;
+  border: 1px solid rgba(92, 168, 224, 0.38);
+  background: rgba(12, 32, 54, 0.92);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 1.14rem;
+}
+
+.plc-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 1.12rem;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.plc-check-row input {
+  margin-top: 0.22rem;
+  accent-color: var(--accent-aqua);
+}
+
+.plc-btn-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.plc-btn {
+  padding: 0.52rem 1rem;
+  border-radius: 0.54rem;
+  border: 1px solid rgba(92, 168, 224, 0.44);
+  background: rgba(24, 62, 98, 0.8);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 1.08rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plc-btn:hover:not(:disabled) {
+  background: rgba(41, 182, 246, 0.38);
+}
+
+.plc-btn:disabled {
+  opacity: 0.46;
+  cursor: not-allowed;
+}
+
+.plc-btn.primary {
+  border-color: rgba(22, 199, 73, 0.65);
+  background: rgba(16, 128, 52, 0.72);
+}
+
+.plc-btn.warn {
+  border-color: rgba(245, 158, 11, 0.68);
+  background: rgba(180, 83, 9, 0.72);
+}
+
+.plc-btn.danger {
+  border-color: rgba(239, 68, 68, 0.68);
+  background: rgba(185, 28, 28, 0.75);
+}
+
+.plc-diag-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.plc-diag-box {
+  padding: 0.52rem 0.7rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(92, 168, 224, 0.22);
+  background: rgba(12, 32, 54, 0.72);
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.plc-diag-k {
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  color: var(--text-muted);
+}
+
+.plc-diag-v {
+  font-family: var(--font-mono);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.sev-badge,
+.alm-state-badge {
+  display: inline-block;
+  padding: 0.14rem 0.46rem;
+  border-radius: 0.34rem;
+  font-size: 0.94rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.sev-badge.CRITICAL {
+  background: rgba(229, 57, 53, 0.28);
+  color: #fecaca;
+  border: 1px solid rgba(239, 68, 68, 0.65);
+}
+
+.sev-badge.HIGH {
+  background: rgba(234, 88, 12, 0.28);
+  color: #fed7aa;
+  border: 1px solid rgba(249, 115, 22, 0.6);
+}
+
+.sev-badge.MEDIUM {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+}
+
+.sev-badge.INFO {
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+.alm-state-badge.ACTIVE_UNACK {
+  background: rgba(229, 57, 53, 0.3);
+  color: #fecaca;
+  border: 1px solid rgba(239, 68, 68, 0.7);
+}
+
+.alm-state-badge.ACTIVE_ACK {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde68a;
+  border: 1px solid rgba(245, 158, 11, 0.55);
+}
+
+.alm-state-badge.RTN_UNACK {
+  background: rgba(168, 85, 247, 0.24);
+  color: #e9d5ff;
+  border: 1px solid rgba(168, 85, 247, 0.55);
+}
+
+.alm-state-badge.CLEARED {
+  background: rgba(22, 199, 73, 0.16);
+  color: #86efac;
+  border: 1px solid rgba(22, 199, 73, 0.4);
+}
+
+.hud-restore-pill {
+  position: fixed;
+  bottom: 5.6rem;
+  right: 1.6rem;
+  z-index: 25;
+  display: none;
+  padding: 0.58rem 1.2rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--card-border-strong);
+  background: var(--card-bg);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.hud.hud-hidden ~ .hud-restore-pill {
+  display: block;
+}
+
+.hud.bottom-hidden ~ .tia-drawer {
+  bottom: 1.4rem;
+}
