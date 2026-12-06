@@ -1674,6 +1674,7 @@
         display: flex;
         align-items: center;
         gap: 0.35rem;
+        flex-wrap: wrap;
       }
 
       .filter-tab {
@@ -2118,6 +2119,87 @@
         cursor: not-allowed;
       }
 
+      .plc-ctrl-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.28rem;
+        padding: 0.36rem 0.42rem;
+        border-radius: 0.48rem;
+        border: 1px solid rgba(92, 168, 224, 0.24);
+        background: rgba(7, 20, 34, 0.72);
+        font-family: var(--font-mono);
+        font-size: 0.88rem;
+      }
+
+      .plc-ctrl-pill {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.22rem;
+        padding: 0.14rem 0.28rem;
+        border-radius: 0.3rem;
+        background: rgba(13, 34, 56, 0.75);
+        color: var(--text-secondary);
+      }
+
+      .plc-ctrl-pill strong {
+        color: var(--text-primary);
+        font-weight: 700;
+      }
+
+      .plc-ctrl-pill.on strong {
+        color: #4ade80;
+      }
+
+      .plc-ctrl-pill.warn strong {
+        color: #fbbf24;
+      }
+
+      .plc-ctrl-pill.fault strong {
+        color: #f87171;
+      }
+
+      .plc-ro-notice {
+        font-family: var(--font-mono);
+        font-size: 0.92rem;
+        color: var(--accent-aqua-soft);
+        background: rgba(15, 42, 70, 0.7);
+        border: 1px solid rgba(41, 182, 246, 0.32);
+        border-radius: 0.44rem;
+        padding: 0.32rem 0.48rem;
+        line-height: 1.3;
+      }
+
+      .stats-kv-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.35rem;
+      }
+
+      .stats-kv-box {
+        padding: 0.3rem 0.45rem;
+        border-radius: 0.42rem;
+        border: 1px solid rgba(92, 168, 224, 0.2);
+        background: rgba(7, 21, 36, 0.68);
+        display: flex;
+        flex-direction: column;
+        gap: 0.08rem;
+      }
+
+      .stats-kv-k {
+        font-family: var(--font-mono);
+        font-size: 0.86rem;
+        color: var(--text-muted);
+      }
+
+      .stats-kv-v {
+        font-family: var(--font-mono);
+        font-size: 1.04rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
       .sev-badge,
       .alm-state-badge {
         display: inline-block;
@@ -2174,6 +2256,317 @@
         background: rgba(22, 199, 73, 0.16);
         color: #86efac;
         border: 1px solid rgba(22, 199, 73, 0.4);
+      }
+
+      /* Interactive Training Lab & 25s Guided Tour */
+      .edu-lab-panel {
+        position: fixed;
+        top: 8.1rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(-1.2rem);
+        width: min(56rem, calc(100vw - 61rem));
+        min-width: 40rem;
+        max-width: calc(100vw - 2.8rem);
+        max-height: calc(100vh - 22rem);
+        background: rgba(10, 27, 46, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid var(--card-border-strong);
+        border-radius: 1rem;
+        padding: 1.15rem 1.35rem;
+        box-shadow: 0 1.8rem 4.2rem rgba(4, 12, 22, 0.65);
+        z-index: 26;
+        display: flex;
+        flex-direction: column;
+        gap: 0.78rem;
+        pointer-events: none;
+        opacity: 0;
+        overflow-y: auto;
+        transition:
+          transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.18s ease;
+      }
+
+      .edu-lab-panel.open {
+        pointer-events: auto;
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      html.software-gl .edu-lab-panel {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: var(--card-bg-solid);
+      }
+
+      .edu-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        padding-bottom: 0.62rem;
+        border-bottom: 1px solid rgba(92, 168, 224, 0.24);
+      }
+
+      .edu-head-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.48rem;
+        flex-shrink: 0;
+      }
+
+      .edu-tour-btn {
+        border: 1px solid rgba(41, 182, 246, 0.55);
+        background: rgba(23, 78, 126, 0.76);
+        color: #ffffff;
+        border-radius: 0.5rem;
+        padding: 0.36rem 0.78rem;
+        font-family: var(--font-mono);
+        font-size: 1.04rem;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      .edu-tour-btn:hover {
+        background: rgba(41, 182, 246, 0.42);
+      }
+
+      .edu-tour-btn.running {
+        border-color: rgba(245, 158, 11, 0.78);
+        background: rgba(146, 86, 12, 0.65);
+        color: #fde68a;
+      }
+
+      .edu-tour-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 0.36rem;
+        padding: 0.65rem 0.85rem;
+        border-radius: 0.65rem;
+        border: 1px solid rgba(41, 182, 246, 0.4);
+        background: rgba(12, 39, 66, 0.78);
+      }
+
+      .edu-tour-bar[hidden] {
+        display: none;
+      }
+
+      .edu-tour-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.6rem;
+      }
+
+      .edu-tour-stop-title {
+        font-size: 1.24rem;
+        font-weight: 700;
+        color: #7dd3fc;
+      }
+
+      .edu-tour-timer {
+        font-family: var(--font-mono);
+        font-size: 1.04rem;
+        color: var(--text-secondary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .edu-tour-caption {
+        font-size: 1.15rem;
+        line-height: 1.42;
+        color: var(--text-primary);
+      }
+
+      .edu-tour-track {
+        width: 100%;
+        height: 0.45rem;
+        border-radius: 999px;
+        background: rgba(6, 18, 31, 0.9);
+        overflow: hidden;
+      }
+
+      .edu-tour-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #1b9ad6 0%, #37c8ff 100%);
+        transition: width 0.12s linear;
+      }
+
+      .edu-tabs {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.35rem;
+      }
+
+      .edu-tab {
+        border: 1px solid rgba(92, 168, 224, 0.28);
+        background: rgba(14, 38, 64, 0.72);
+        color: var(--text-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.98rem;
+        font-weight: 600;
+        padding: 0.42rem 0.36rem;
+        border-radius: 0.46rem;
+        cursor: pointer;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+
+      .edu-tab:hover {
+        color: var(--text-primary);
+        border-color: var(--accent-aqua);
+      }
+
+      .edu-tab.active {
+        background: rgba(31, 120, 180, 0.58);
+        border-color: var(--accent-aqua);
+        color: #ffffff;
+      }
+
+      .edu-tab.done::after {
+        content: " ✓";
+        color: #4ade80;
+      }
+
+      .edu-lesson-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+      }
+
+      .edu-lesson-title {
+        font-size: 1.45rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .edu-lesson-formula {
+        font-family: var(--font-mono);
+        font-size: 1.06rem;
+        font-weight: 600;
+        color: #7dd3fc;
+      }
+
+      .edu-lesson-desc {
+        font-size: 1.18rem;
+        line-height: 1.48;
+        color: var(--text-secondary);
+      }
+
+      .edu-lesson-tags {
+        font-family: var(--font-mono);
+        font-size: 1.0rem;
+        color: var(--accent-aqua-soft);
+      }
+
+      .edu-metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.52rem;
+      }
+
+      .edu-metric-cell {
+        padding: 0.48rem 0.68rem;
+        border-radius: 0.5rem;
+        border: 1px solid rgba(92, 168, 224, 0.22);
+        background: rgba(7, 20, 35, 0.78);
+        display: flex;
+        flex-direction: column;
+        gap: 0.12rem;
+      }
+
+      .edu-metric-k {
+        font-family: var(--font-mono);
+        font-size: 0.94rem;
+        color: var(--text-muted);
+      }
+
+      .edu-metric-v {
+        font-family: var(--font-mono);
+        font-size: 1.24rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .edu-checklist {
+        display: flex;
+        flex-direction: column;
+        gap: 0.36rem;
+        padding-top: 0.52rem;
+        border-top: 1px solid rgba(92, 168, 224, 0.2);
+      }
+
+      .edu-check-item {
+        display: flex;
+        align-items: center;
+        gap: 0.58rem;
+        font-size: 1.14rem;
+        color: var(--text-secondary);
+        line-height: 1.35;
+      }
+
+      .edu-check-item.passed {
+        color: #86efac;
+      }
+
+      .edu-check-mark {
+        width: 1.55rem;
+        height: 1.55rem;
+        border-radius: 0.36rem;
+        border: 1px solid rgba(92, 168, 224, 0.42);
+        background: rgba(8, 24, 40, 0.85);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-mono);
+        font-size: 1.02rem;
+        font-weight: 700;
+        flex-shrink: 0;
+        color: var(--text-muted);
+      }
+
+      .edu-check-item.passed .edu-check-mark {
+        border-color: rgba(22, 199, 73, 0.7);
+        background: rgba(16, 128, 52, 0.62);
+        color: #ffffff;
+      }
+
+      .edu-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.55rem;
+        padding-top: 0.52rem;
+        border-top: 1px solid rgba(92, 168, 224, 0.2);
+        flex-wrap: wrap;
+      }
+
+      .edu-footer-left {
+        display: flex;
+        align-items: center;
+        gap: 0.48rem;
+        flex-wrap: wrap;
+      }
+
+      .edu-note {
+        font-family: var(--font-mono);
+        font-size: 0.98rem;
+        color: var(--status-amber);
+      }
+
+      @media (max-width: 1120px) {
+        .edu-lab-panel {
+          width: min(54rem, calc(100vw - 3.2rem));
+          min-width: 0;
+        }
       }
 
       .hud-restore-pill {
@@ -2287,6 +2680,22 @@
           width: auto;
           max-width: none;
         }
+        .edu-lab-panel {
+          top: 6.4rem;
+          left: 0.7rem;
+          right: 0.7rem;
+          transform: translateY(-1rem);
+          width: auto;
+          min-width: 0;
+          max-width: none;
+          max-height: calc(100vh - 10rem);
+        }
+        .edu-lab-panel.open {
+          transform: translateY(0);
+        }
+        .edu-tabs {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
       }
     </style>
   </head>
@@ -2312,11 +2721,11 @@
           </div>
         </div>
 
-        <div class="plc-cluster" id="plcClusterBtn" role="button" tabindex="0" title="Open PLC Communication, Authorization & Diagnostics">
-          <div class="plc-dot sim" id="plcDot"></div>
+        <div class="plc-cluster" id="plcClusterBtn" role="button" tabindex="0" title="Open PLC Communication, Diagnostics &amp; Watchdog">
+          <div class="plc-dot fault" id="plcDot"></div>
           <div class="plc-text">
-            <div class="plc-status-label sim" id="plcLabel">Simulation Mode · PLC Offline</div>
-            <div class="plc-ip" id="plcIp">Target 192.168.101.23:102 · Disconnected</div>
+            <div class="plc-status-label fault" id="plcLabel">PLC Master · Disconnected</div>
+            <div class="plc-ip" id="plcIp">Target 192.168.101.23:102 · Quality BAD</div>
           </div>
         </div>
 
@@ -2358,6 +2767,19 @@
                 <path d="M3 14h18M9 14v6M15 14v6" />
               </svg>
               <span id="togBottomPanelsLabel">Hide Alarms &amp; Trend</span>
+            </button>
+            <button
+              class="hdr-btn"
+              id="eduLabBtn"
+              type="button"
+              title="Open Interactive Process Control Training Lab &amp; 25s Guided Tour"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 3L2 8l10 5 10-5-10-5z" stroke-linejoin="round" />
+                <path d="M6 10.5v5.5c0 1.8 2.7 3 6 3s6-1.2 6-3v-5.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Training Lab</span>
             </button>
             <button
               class="hdr-btn"
@@ -2420,33 +2842,47 @@
           <!-- Left-Side SCADA Process Control Panel -->
           <section class="scada-card left-ctrl-card" aria-label="Left Process Control Panel">
             <div class="card-title-row">
-              <h2 class="panel-title">Process Control</h2>
-              <span class="panel-meta">DB1_Tank · PLC</span>
+              <h2 class="panel-title">PLC State Monitor</h2>
+              <span class="panel-meta" id="leftPanelMasterBadge">TIA MASTER · RO</span>
             </div>
 
-            <div class="control-buttons">
-              <button class="ctrl-btn start is-active" id="btnStart" type="button">
+            <div class="plc-ro-notice" id="plcMasterNotice">
+              TIA Portal PLC executes Start/Stop, sequencing, statistics &amp; interlocks. Web HMI is read-only.
+            </div>
+
+            <div class="control-buttons" aria-label="TIA Portal Operating State Indicators">
+              <button class="ctrl-btn start" id="btnStart" type="button" title="Controlled exclusively by TIA Portal (DB1_Ctrl.StartCmd / SystemRunning)">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M7 5v14l11-7z" />
                 </svg>
-                <span>Start</span>
+                <span>PLC Run</span>
               </button>
-              <button class="ctrl-btn stop" id="btnStop" type="button">
+              <button class="ctrl-btn stop is-active" id="btnStop" type="button" title="Controlled exclusively by TIA Portal (DB1_Ctrl.StopCmd / SystemStopped)">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <rect x="6" y="6" width="12" height="12" rx="1.5" />
                 </svg>
-                <span>Stop</span>
+                <span>PLC Stop</span>
               </button>
-              <button class="ctrl-btn reset" id="btnReset" type="button">
+              <button class="ctrl-btn reset" id="btnReset" type="button" title="Controlled exclusively by TIA Portal (DB1_Ctrl.ResetCmd)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
                   <path d="M4 12a8 8 0 1 0 2.3-5.6L4 8.7" stroke-linecap="round" stroke-linejoin="round" />
                   <path d="M4 4v4.7h4.7" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span>Reset</span>
+                <span>PLC Rst</span>
               </button>
             </div>
+
+            <div class="plc-ctrl-strip" aria-label="Category A System Control Flags">
+              <div class="plc-ctrl-pill" id="ctrlModePill"><span>MODE</span><strong id="ctrlOperatingModeVal">BAD</strong></div>
+              <div class="plc-ctrl-pill" id="ctrlEnabledPill"><span>EN</span><strong id="ctrlEnabledVal">BAD</strong></div>
+              <div class="plc-ctrl-pill" id="ctrlReadyPill"><span>RDY</span><strong id="ctrlReadyVal">BAD</strong></div>
+              <div class="plc-ctrl-pill" id="ctrlRunningPill"><span>RUN</span><strong id="ctrlRunningVal">BAD</strong></div>
+              <div class="plc-ctrl-pill" id="ctrlStoppedPill"><span>STP</span><strong id="ctrlStoppedVal">BAD</strong></div>
+              <div class="plc-ctrl-pill" id="ctrlFaultPill"><span>FLT</span><strong id="ctrlFaultVal">BAD</strong></div>
+            </div>
+
             <button class="estop-strip-btn" id="btnEstop" type="button" aria-pressed="false" title="Emergency Stop Safety Interlock (DB1_System.EmergencyStop)">
-              E-STOP LOOP: NORMAL (CLICK TO TRIP)
+              E-STOP STATUS: UNKNOWN (PLC OFFLINE)
             </button>
 
             <div class="ctrl-block">
@@ -2889,8 +3325,59 @@
                 </div>
               </div>
 
+              <div class="sub-section-head">
+                <span>PLC Statistics (Cat C · DB1_Stats)</span>
+                <span class="ctrl-tag-hint" id="statsProcessStateHint">STOPPED</span>
+              </div>
+
+              <div class="stats-kv-grid">
+                <div class="stats-kv-box">
+                  <span class="stats-kv-k">Total / Cur Runtime</span>
+                  <span class="stats-kv-v" id="statRuntimeVal">BAD</span>
+                </div>
+                <div class="stats-kv-box">
+                  <span class="stats-kv-k">Start / Stop Cycles</span>
+                  <span class="stats-kv-v" id="statCyclesVal">BAD</span>
+                </div>
+                <div class="stats-kv-box">
+                  <span class="stats-kv-k">Filled / Discharged</span>
+                  <span class="stats-kv-v" id="statTotalsVal">BAD</span>
+                </div>
+                <div class="stats-kv-box">
+                  <span class="stats-kv-k">Fill / Empty Rate</span>
+                  <span class="stats-kv-v" id="statRatesVal">BAD</span>
+                </div>
+                <div class="stats-kv-box">
+                  <span class="stats-kv-k">Max / Min Level</span>
+                  <span class="stats-kv-v" id="statMinMaxVal">BAD</span>
+                </div>
+                <div class="stats-kv-box">
+                  <span class="stats-kv-k">PLC Heartbeat / Scan</span>
+                  <span class="stats-kv-v" id="statCommDiagVal">BAD</span>
+                </div>
+              </div>
+
+              <div class="sub-section-head">
+                <span>PLC Alarm &amp; Comm (Cat D/F)</span>
+                <span class="ctrl-tag-hint" id="plcAlarmCodeHint">CODE 0</span>
+              </div>
+              <div class="sensor-trace-box">
+                <div class="sensor-trace-row">
+                  <span>Alarm Desc</span>
+                  <span class="sensor-trace-val" id="plcAlarmDescVal">BAD</span>
+                </div>
+                <div class="sensor-trace-row">
+                  <span>PLC Mode / Comm</span>
+                  <span class="sensor-trace-val" id="plcCommDiagSummaryVal">OFFLINE</span>
+                </div>
+                <div class="sensor-trace-row">
+                  <span>Last Valid Cycle</span>
+                  <span class="sensor-trace-val" id="plcLastValidVal">—</span>
+                </div>
+              </div>
+
               <button class="tia-open-btn" id="rightTiaOpenBtn" type="button">
-                Inspect &amp; Write DB1 Tags
+                Inspect 163 DB1 Tags (Read-Only)
               </button>
             </div>
           </section>
@@ -3001,22 +3488,21 @@
     <aside class="tia-drawer" id="tiaDrawer" aria-label="TIA Portal Tag Inspector">
       <div class="drawer-head">
         <div class="drawer-title-stack">
-          <span class="drawer-title">TIA Portal Tag Inspector (DB1)</span>
-          <span class="drawer-sub">window.TIA_TAGS · window.setTiaTag(tag, val) · S7-1500 Ready</span>
+          <span class="drawer-title">TIA Portal Tag Inspector (163 DB1 Tags)</span>
+          <span class="drawer-sub">PLC-Master Read-Only Monitor · S7-1500 RFC1006 &amp; OPC UA</span>
         </div>
         <button class="drawer-close" id="closeTiaDrawerBtn" type="button">CLOSE</button>
       </div>
 
       <div class="drawer-toolbar">
-        <div class="filter-tabs" role="tablist" aria-label="TIA Tag Group Filter">
-          <button class="filter-tab active" data-tag-group="ALL" type="button">All</button>
-          <button class="filter-tab" data-tag-group="TANK" type="button">Tank</button>
-          <button class="filter-tab" data-tag-group="FLOW" type="button">Flow</button>
-          <button class="filter-tab" data-tag-group="ACT" type="button">Pump/Valve</button>
-          <button class="filter-tab" data-tag-group="CMD" type="button">Cmd (OUT)</button>
-          <button class="filter-tab" data-tag-group="SENS" type="button">Sensors</button>
-          <button class="filter-tab" data-tag-group="THERM" type="button">Thermal</button>
-          <button class="filter-tab" data-tag-group="ALARM" type="button">Alarms</button>
+        <div class="filter-tabs" role="tablist" aria-label="TIA Tag Category &amp; Group Filter">
+          <button class="filter-tab active" data-tag-group="ALL" type="button">All (163)</button>
+          <button class="filter-tab" data-tag-group="A_SYS_CTRL" type="button">A. Sys Ctrl</button>
+          <button class="filter-tab" data-tag-group="B_TANK_PROC" type="button">B. Tank Proc</button>
+          <button class="filter-tab" data-tag-group="C_STATISTICS" type="button">C. Stats</button>
+          <button class="filter-tab" data-tag-group="D_ALARMS_DIAG" type="button">D. Alarms</button>
+          <button class="filter-tab" data-tag-group="E_ANIM_VIS" type="button">E. Anim</button>
+          <button class="filter-tab" data-tag-group="F_COMM_DIAG" type="button">F. Comm</button>
         </div>
         <div class="export-actions">
           <button class="export-btn" id="copyJsonBtn" type="button">Copy JSON</button>
@@ -3033,11 +3519,11 @@
               <th>PLC Address</th>
               <th>Data Type</th>
               <th>Current Value</th>
-              <th>Direction</th>
+              <th>Role</th>
               <th>Quality</th>
               <th>Last Update</th>
               <th>Comm Status</th>
-              <th>Write / Bind</th>
+              <th>Category / Access</th>
             </tr>
           </thead>
           <tbody id="tiaTableBody"></tbody>
@@ -3045,8 +3531,56 @@
       </div>
 
       <div class="drawer-foot-note">
-        <span id="tiaFootStatus">Simulation Mode: local hydraulic engine active (hardware disconnected)</span>
-        <span id="tiaFootEndpoint">SIMULATION · 192.168.101.23:102 · DISCONNECTED</span>
+        <span id="tiaFootStatus">PLC-Master Mode (DISCONNECTED): awaiting live TIA Portal S7/OPC UA connection — Quality BAD</span>
+        <span id="tiaFootEndpoint">REAL_PLC · 192.168.101.23:102 · DISCONNECTED</span>
+      </div>
+    </aside>
+
+    <!-- Interactive Process Control & PLC Training Lab -->
+    <aside class="edu-lab-panel" id="eduLabPanel" aria-label="Interactive Process Control Training Lab">
+      <div class="edu-head">
+        <div class="drawer-title-stack">
+          <span class="drawer-title">Process &amp; PLC Training Lab</span>
+          <span class="drawer-sub" id="eduProgressText">0 / 5 labs verified · Live Digital Twin Exercises</span>
+        </div>
+        <div class="edu-head-actions">
+          <button class="edu-tour-btn" id="eduTourBtn" type="button">25s Guided Tour</button>
+          <button class="drawer-close" id="closeEduLabBtn" type="button">CLOSE</button>
+        </div>
+      </div>
+
+      <div class="edu-tour-bar" id="eduTourBar" hidden>
+        <div class="edu-tour-top">
+          <span class="edu-tour-stop-title" id="eduTourStopTitle">System Tour</span>
+          <span class="edu-tour-timer" id="eduTourTimer">0.0s / 25.0s</span>
+        </div>
+        <div class="edu-tour-caption" id="eduTourCaption">Preparing 3D tour...</div>
+        <div class="edu-tour-track">
+          <div class="edu-tour-fill" id="eduTourFill"></div>
+        </div>
+      </div>
+
+      <div class="edu-tabs" id="eduModuleTabs" role="tablist" aria-label="Engineering Lab Modules"></div>
+
+      <div class="edu-lesson-head">
+        <h3 class="edu-lesson-title" id="eduLessonTitle">01. Tank Mass Balance &amp; Hydrostatic Head</h3>
+        <span class="edu-lesson-formula" id="eduLessonFormula">dV/dt = Q_in − Q_out − Q_drain</span>
+      </div>
+
+      <p class="edu-lesson-desc" id="eduLessonDesc"></p>
+      <div class="edu-lesson-tags" id="eduLessonTags"></div>
+
+      <div class="edu-metrics-grid" id="eduLiveMetrics"></div>
+
+      <div class="edu-checklist" id="eduChecklist" aria-live="polite"></div>
+
+      <div class="edu-footer">
+        <div class="edu-footer-left">
+          <button class="plc-btn primary" id="eduStageBtn" type="button">Stage Scenario</button>
+          <button class="plc-btn" id="eduFocusBtn" type="button">Focus View</button>
+          <span class="edu-note" id="eduRealPlcNote" hidden>Real PLC Mode active — simulation presets disabled</span>
+        </div>
+        <button class="plc-btn" id="eduNextBtn" type="button">Next Lab →</button>
       </div>
     </aside>
 
@@ -3056,18 +3590,18 @@
         <div class="plc-modal-head">
           <div>
             <div class="plc-modal-title" id="plcModalTitle">Siemens PLC &amp; OPC UA Gateway</div>
-            <div class="plc-modal-sub" id="plcModalSub">MODE: SIMULATION · STATE: DISCONNECTED</div>
+            <div class="plc-modal-sub" id="plcModalSub">MODE: REAL_PLC · STATE: DISCONNECTED · PLC MASTER READ-ONLY</div>
           </div>
           <button class="drawer-close" id="closePlcModalBtn" type="button">CLOSE</button>
         </div>
 
         <div class="plc-banner warn" id="plcSafetyBanner">
-          Safety Default: Application starts in Simulation Mode with no automatic PLC writes or socket connections. Backend gateway runs on Express + Socket.IO (<code>server.ts</code>, <code>server/plcGateway.ts</code>, <code>server/plcTagMap.ts</code>, <code>server/historianStore.ts</code>).
+          PLC-Master Read-Only Policy: All process control, Start/Stop logic, sequences, and alarms execute exclusively inside Siemens TIA Portal. This web application connects as a read-only monitor and starts DISCONNECTED with Quality BAD.
         </div>
 
         <section class="plc-section">
           <div class="plc-section-title">
-            <span>1. Operator Authorization &amp; Test-Bench Verification</span>
+            <span>1. Operator Monitoring Session Authorization</span>
             <span class="plc-modal-sub" id="plcAuthBadge">NOT AUTHORIZED</span>
           </div>
           <div class="plc-form-grid">
@@ -3082,36 +3616,35 @@
             <div class="plc-field">
               <label for="plcEnvSelect">Target Environment</label>
               <select class="plc-select" id="plcEnvSelect">
-                <option value="SIMULATOR_TESTBENCH">PLC Simulator / Test Bench</option>
+                <option value="SIMULATOR_TESTBENCH">PLC Simulator / PLCSIM Advanced</option>
                 <option value="PRODUCTION_PLC">Production S7 / OPC UA Controller</option>
               </select>
             </div>
           </div>
           <label class="plc-check-row">
             <input type="checkbox" id="plcCheckVerified" />
-            <span>I verified DB1 non-optimized offsets &amp; interlocks against a simulator or test PLC before commanding equipment.</span>
+            <span>I verified DB1 non-optimized offsets &amp; read-only monitoring tags in the TIA Portal PLC project.</span>
           </label>
           <label class="plc-check-row">
             <input type="checkbox" id="plcCheckRisk" />
-            <span>I accept operational responsibility for live PLC reads, setpoint writes, and emergency stop interlock verification.</span>
+            <span>I understand TIA Portal is the sole master controller and Web HMI writes are disabled.</span>
           </label>
           <div class="plc-btn-row">
-            <button class="plc-btn primary" id="plcAuthorizeBtn" type="button">Authorize Operator Session</button>
-            <button class="plc-btn danger" id="plcRevokeBtn" type="button" disabled>Revoke &amp; Revert to Simulation</button>
+            <button class="plc-btn primary" id="plcAuthorizeBtn" type="button">Authorize Monitoring Session</button>
+            <button class="plc-btn danger" id="plcRevokeBtn" type="button" disabled>Revoke Session &amp; Disconnect</button>
           </div>
         </section>
 
         <section class="plc-section">
           <div class="plc-section-title">
-            <span>2. PLC Endpoint &amp; Operating Mode</span>
+            <span>2. PLC Endpoint &amp; Read-Only Mode</span>
             <span class="plc-modal-sub" id="plcProtocolHint">RFC1006 S7 / OPC UA</span>
           </div>
           <div class="plc-form-grid">
             <div class="plc-field">
               <label for="plcModeSelect">Operating Mode</label>
-              <select class="plc-select" id="plcModeSelect">
-                <option value="SIMULATION">SIMULATION (Local Hydraulic Twin)</option>
-                <option value="REAL_PLC">REAL_PLC (Authoritative PLC Hardware)</option>
+              <select class="plc-select" id="plcModeSelect" disabled>
+                <option value="REAL_PLC">REAL_PLC (PLC-Master Read-Only Monitor)</option>
               </select>
             </div>
             <div class="plc-field">
@@ -3151,8 +3684,8 @@
             </div>
           </div>
           <div class="plc-btn-row">
-            <button class="plc-btn" id="plcApplyModeCfgBtn" type="button" disabled>Save Endpoint &amp; Mode</button>
-            <button class="plc-btn primary" id="plcConnectBtn" type="button" disabled>Connect &amp; Verify PLC</button>
+            <button class="plc-btn" id="plcApplyModeCfgBtn" type="button" disabled>Save Endpoint Config</button>
+            <button class="plc-btn primary" id="plcConnectBtn" type="button" disabled>Connect &amp; Monitor PLC</button>
             <button class="plc-btn warn" id="plcDisconnectBtn" type="button" disabled>Disconnect PLC</button>
             <button class="plc-btn" id="plcResetDiagBtn" type="button" disabled>Reset Counters</button>
           </div>
@@ -3160,20 +3693,23 @@
 
         <section class="plc-section">
           <div class="plc-section-title">
-            <span>3. Live Communication Diagnostics</span>
+            <span>3. Live Communication &amp; Watchdog Diagnostics</span>
             <span class="plc-modal-sub" id="plcLastPollLabel">Last Poll: —</span>
           </div>
           <div class="plc-diag-grid">
-            <div class="plc-diag-box"><span class="plc-diag-k">Comm State</span><span class="plc-diag-v" id="diagState">SIMULATION</span></div>
+            <div class="plc-diag-box"><span class="plc-diag-k">Comm State</span><span class="plc-diag-v" id="diagState">DISCONNECTED</span></div>
             <div class="plc-diag-box"><span class="plc-diag-k">Stream Transport</span><span class="plc-diag-v" id="diagTransport">Socket.IO</span></div>
             <div class="plc-diag-box"><span class="plc-diag-k">RTT / Avg</span><span class="plc-diag-v" id="diagRtt">—</span></div>
             <div class="plc-diag-box"><span class="plc-diag-k">Reads (OK / Fail)</span><span class="plc-diag-v" id="diagReads">0 / 0</span></div>
-            <div class="plc-diag-box"><span class="plc-diag-k">Writes (OK / Fail)</span><span class="plc-diag-v" id="diagWrites">0 / 0</span></div>
-            <div class="plc-diag-box"><span class="plc-diag-k">Timeouts</span><span class="plc-diag-v" id="diagTimeouts">0</span></div>
-            <div class="plc-diag-box"><span class="plc-diag-k">Reconnects</span><span class="plc-diag-v" id="diagReconnects">0</span></div>
-            <div class="plc-diag-box"><span class="plc-diag-k">Connected / Error</span><span class="plc-diag-v" id="diagLastErr">NONE</span></div>
+            <div class="plc-diag-box"><span class="plc-diag-k">PLC Heartbeat</span><span class="plc-diag-v" id="diagHeartbeat">—</span></div>
+            <div class="plc-diag-box"><span class="plc-diag-k">Last Valid Update</span><span class="plc-diag-v" id="diagLastValid">—</span></div>
+            <div class="plc-diag-box"><span class="plc-diag-k">Timeouts / Reconn</span><span class="plc-diag-v" id="diagTimeouts">0 / 0</span></div>
+            <div class="plc-diag-box"><span class="plc-diag-k">Last Error</span><span class="plc-diag-v" id="diagLastErr">NONE</span></div>
           </div>
-          <div class="plc-modal-sub" id="diagConnectedSince" style="margin-top:0.2rem;">Connected Since: —</div>
+          <div class="plc-modal-sub" style="display:flex;justify-content:space-between;gap:1rem;margin-top:0.2rem;">
+            <span id="diagConnectedSince">Connected Since: —</span>
+            <span id="diagWrites">Writes: DISABLED (RO) · Reconnects: <span id="diagReconnects">0</span></span>
+          </div>
         </section>
       </div>
     </div>
@@ -7788,6 +8324,17 @@
       window.hydraulicEngine = hydraulicEngine;
 
       const plcState = {
+        DB1_Ctrl: {
+          StartCmd: false,
+          StopCmd: false,
+          ResetCmd: false,
+          SystemEnabled: false,
+          SystemRunning: false,
+          SystemStopped: true,
+          SystemReady: false,
+          SystemFault: false,
+          OperatingMode: "STOPPED",
+        },
         DB1_Tank: {
           WaterLevel_m: 2.85,
           WaterLevel_pct: 71.3,
@@ -7797,6 +8344,10 @@
           Area_m2: 1.0,
           Volume_L: 2850,
           HydroPressure_bar: 0.28,
+          WaterInletStatus: false,
+          WaterOutletStatus: false,
+          FillingStatus: false,
+          EmptyingStatus: false,
         },
         DB1_Flow: {
           Inlet_Lmin: 122,
@@ -7850,6 +8401,8 @@
         DB1_Alarms: {
           HighLevel: false,
           LowLevel: false,
+          HighHighLevel: false,
+          LowLowLevel: false,
           HighSwitch_LSH: false,
           LowSwitch_LSL: false,
           DeadHead: false,
@@ -7858,6 +8411,41 @@
           ValveFault: false,
           SensorFault: false,
           ProcessFault: false,
+          ActiveAlarm: false,
+          AlarmCode: 0,
+          AlarmDescription: "NONE",
+          AlarmTimestamp: "—",
+        },
+        DB1_Stats: {
+          TotalOperatingTime_s: 0,
+          CurrentOperatingTime_s: 0,
+          TotalStartCycles: 0,
+          TotalStopCycles: 0,
+          TotalWaterFilled_L: 0,
+          TotalWaterDischarged_L: 0,
+          CurrentFillingRate_Lmin: 0,
+          CurrentEmptyingRate_Lmin: 0,
+          MaxRecordedLevel_pct: 0,
+          MinRecordedLevel_pct: 100,
+        },
+        DB1_Diag: {
+          CommDiagCode: 0,
+        },
+        DB1_Anim: {
+          AnimationEnable: false,
+          WaterInletAnimState: false,
+          WaterOutletAnimState: false,
+          TankFilling_pct: 0,
+          PumpStatus: "OFF",
+          ValveStatus: "CLOSED",
+          ProcessState: "STOPPED",
+        },
+        DB1_Comm: {
+          Heartbeat: 0,
+          CommStatus: "OFFLINE",
+          PlcOperatingMode: "STOP",
+          ScanCycle_ms: 0,
+          LastValidUpdate: "—",
         },
         DB1_Cmd: {
           PumpStart: false,
@@ -8049,28 +8637,89 @@
         { tag: "DB1_Cmd.ControlValveSetpoint_pct", s7Addr: "DB1.DBD582", type: "REAL", direction: "OUTPUT", unit: "%", group: "CMD", writable: true, requiresConfirmation: true, min: 0, max: 100, step: 1 },
         { tag: "DB1_Cmd.AlarmReset", s7Addr: "DB1.DBX580.4", type: "BOOL", direction: "OUTPUT", unit: "", group: "CMD", writable: true, requiresConfirmation: true },
         { tag: "DB1_System.EmergencyStop", s7Addr: "DB1.DBX91.3", type: "BOOL", direction: "INPUT", unit: "", group: "ALARM", writable: false },
-        { tag: "DB1_System.LiveFlowPhysics", s7Addr: "DB1.DBX90.7", type: "BOOL", direction: "INOUT", unit: "", group: "ACT", writable: true },
-        { tag: "DB1_System.CameraMode", s7Addr: "DB1.DBB92", type: "STRING", stringMaxLen: 8, direction: "INOUT", unit: "", group: "ACT", writable: true },
+        { tag: "DB1_System.LiveFlowPhysics", s7Addr: "DB1.DBX90.7", type: "BOOL", direction: "INOUT", unit: "", group: "ACT", writable: false },
+        { tag: "DB1_System.CameraMode", s7Addr: "DB1.DBB92", type: "STRING", stringMaxLen: 8, direction: "INOUT", unit: "", group: "ACT", writable: false },
+        // A. System Control (PLC Master)
+        { tag: "DB1_Ctrl.StartCmd", s7Addr: "DB1.DBX604.0", type: "BOOL", direction: "INPUT", unit: "", group: "CMD", writable: false },
+        { tag: "DB1_Ctrl.StopCmd", s7Addr: "DB1.DBX604.1", type: "BOOL", direction: "INPUT", unit: "", group: "CMD", writable: false },
+        { tag: "DB1_Ctrl.ResetCmd", s7Addr: "DB1.DBX604.2", type: "BOOL", direction: "INPUT", unit: "", group: "CMD", writable: false },
+        { tag: "DB1_Ctrl.SystemEnabled", s7Addr: "DB1.DBX604.3", type: "BOOL", direction: "OUTPUT", unit: "", group: "CMD", writable: false },
+        { tag: "DB1_Ctrl.SystemRunning", s7Addr: "DB1.DBX604.4", type: "BOOL", direction: "OUTPUT", unit: "", group: "CMD", writable: false },
+        { tag: "DB1_Ctrl.SystemStopped", s7Addr: "DB1.DBX604.5", type: "BOOL", direction: "OUTPUT", unit: "", group: "CMD", writable: false },
+        { tag: "DB1_Ctrl.SystemReady", s7Addr: "DB1.DBX604.6", type: "BOOL", direction: "OUTPUT", unit: "", group: "CMD", writable: false },
+        { tag: "DB1_Ctrl.SystemFault", s7Addr: "DB1.DBX604.7", type: "BOOL", direction: "OUTPUT", unit: "", group: "CMD", writable: false },
+        { tag: "DB1_Ctrl.OperatingMode", s7Addr: "DB1.DBB606", type: "STRING", stringMaxLen: 12, direction: "OUTPUT", unit: "", group: "CMD", writable: false },
+        // B. Water Tank Process Additions
+        { tag: "DB1_Tank.WaterInletStatus", s7Addr: "DB1.DBX620.0", type: "BOOL", direction: "OUTPUT", unit: "", group: "TANK", writable: false },
+        { tag: "DB1_Tank.WaterOutletStatus", s7Addr: "DB1.DBX620.1", type: "BOOL", direction: "OUTPUT", unit: "", group: "TANK", writable: false },
+        { tag: "DB1_Tank.FillingStatus", s7Addr: "DB1.DBX620.2", type: "BOOL", direction: "OUTPUT", unit: "", group: "TANK", writable: false },
+        { tag: "DB1_Tank.EmptyingStatus", s7Addr: "DB1.DBX620.3", type: "BOOL", direction: "OUTPUT", unit: "", group: "TANK", writable: false },
+        { tag: "DB1_Alarms.HighHighLevel", s7Addr: "DB1.DBX620.4", type: "BOOL", direction: "INPUT", unit: "", group: "ALARM", writable: false },
+        { tag: "DB1_Alarms.LowLowLevel", s7Addr: "DB1.DBX620.5", type: "BOOL", direction: "INPUT", unit: "", group: "ALARM", writable: false },
+        // C. Process Statistics (PLC-Calculated)
+        { tag: "DB1_Stats.TotalOperatingTime_s", s7Addr: "DB1.DBD622", type: "DINT", direction: "OUTPUT", unit: "s", group: "STATS", writable: false },
+        { tag: "DB1_Stats.CurrentOperatingTime_s", s7Addr: "DB1.DBD626", type: "DINT", direction: "OUTPUT", unit: "s", group: "STATS", writable: false },
+        { tag: "DB1_Stats.TotalStartCycles", s7Addr: "DB1.DBD630", type: "DINT", direction: "OUTPUT", unit: "cyc", group: "STATS", writable: false },
+        { tag: "DB1_Stats.TotalStopCycles", s7Addr: "DB1.DBD634", type: "DINT", direction: "OUTPUT", unit: "cyc", group: "STATS", writable: false },
+        { tag: "DB1_Stats.TotalWaterFilled_L", s7Addr: "DB1.DBD638", type: "REAL", direction: "OUTPUT", unit: "L", group: "STATS", writable: false },
+        { tag: "DB1_Stats.TotalWaterDischarged_L", s7Addr: "DB1.DBD642", type: "REAL", direction: "OUTPUT", unit: "L", group: "STATS", writable: false },
+        { tag: "DB1_Stats.CurrentFillingRate_Lmin", s7Addr: "DB1.DBD646", type: "REAL", direction: "OUTPUT", unit: "L/min", group: "STATS", writable: false },
+        { tag: "DB1_Stats.CurrentEmptyingRate_Lmin", s7Addr: "DB1.DBD650", type: "REAL", direction: "OUTPUT", unit: "L/min", group: "STATS", writable: false },
+        { tag: "DB1_Stats.MaxRecordedLevel_pct", s7Addr: "DB1.DBD654", type: "REAL", direction: "OUTPUT", unit: "%", group: "STATS", writable: false },
+        { tag: "DB1_Stats.MinRecordedLevel_pct", s7Addr: "DB1.DBD658", type: "REAL", direction: "OUTPUT", unit: "%", group: "STATS", writable: false },
+        // D. Alarms & Diagnostics Additions
+        { tag: "DB1_Alarms.ActiveAlarm", s7Addr: "DB1.DBX662.0", type: "BOOL", direction: "OUTPUT", unit: "", group: "ALARM", writable: false },
+        { tag: "DB1_Alarms.AlarmCode", s7Addr: "DB1.DBD664", type: "DINT", direction: "OUTPUT", unit: "", group: "ALARM", writable: false },
+        { tag: "DB1_Alarms.AlarmDescription", s7Addr: "DB1.DBB668", type: "STRING", stringMaxLen: 48, direction: "OUTPUT", unit: "", group: "ALARM", writable: false },
+        { tag: "DB1_Alarms.AlarmTimestamp", s7Addr: "DB1.DBB718", type: "STRING", stringMaxLen: 24, direction: "OUTPUT", unit: "", group: "ALARM", writable: false },
+        { tag: "DB1_Diag.CommDiagCode", s7Addr: "DB1.DBD744", type: "DINT", direction: "OUTPUT", unit: "", group: "ALARM", writable: false },
+        // E. Animation & Visualization
+        { tag: "DB1_Anim.AnimationEnable", s7Addr: "DB1.DBX748.0", type: "BOOL", direction: "OUTPUT", unit: "", group: "ANIM", writable: false },
+        { tag: "DB1_Anim.WaterInletAnimState", s7Addr: "DB1.DBX748.1", type: "BOOL", direction: "OUTPUT", unit: "", group: "ANIM", writable: false },
+        { tag: "DB1_Anim.WaterOutletAnimState", s7Addr: "DB1.DBX748.2", type: "BOOL", direction: "OUTPUT", unit: "", group: "ANIM", writable: false },
+        { tag: "DB1_Anim.TankFilling_pct", s7Addr: "DB1.DBD750", type: "REAL", direction: "OUTPUT", unit: "%", group: "ANIM", writable: false },
+        { tag: "DB1_Anim.PumpStatus", s7Addr: "DB1.DBB754", type: "STRING", stringMaxLen: 16, direction: "OUTPUT", unit: "", group: "ANIM", writable: false },
+        { tag: "DB1_Anim.ValveStatus", s7Addr: "DB1.DBB772", type: "STRING", stringMaxLen: 16, direction: "OUTPUT", unit: "", group: "ANIM", writable: false },
+        { tag: "DB1_Anim.ProcessState", s7Addr: "DB1.DBB790", type: "STRING", stringMaxLen: 16, direction: "OUTPUT", unit: "", group: "ANIM", writable: false },
+        // F. Communication & System Diagnostics
+        { tag: "DB1_Comm.Heartbeat", s7Addr: "DB1.DBD808", type: "DINT", direction: "OUTPUT", unit: "cnt", group: "COMM", writable: false },
+        { tag: "DB1_Comm.CommStatus", s7Addr: "DB1.DBB812", type: "STRING", stringMaxLen: 16, direction: "OUTPUT", unit: "", group: "COMM", writable: false },
+        { tag: "DB1_Comm.PlcOperatingMode", s7Addr: "DB1.DBB830", type: "STRING", stringMaxLen: 12, direction: "OUTPUT", unit: "", group: "COMM", writable: false },
+        { tag: "DB1_Comm.ScanCycle_ms", s7Addr: "DB1.DBD844", type: "REAL", direction: "OUTPUT", unit: "ms", group: "COMM", writable: false },
+        { tag: "DB1_Comm.LastValidUpdate", s7Addr: "DB1.DBB848", type: "STRING", stringMaxLen: 24, direction: "OUTPUT", unit: "", group: "COMM", writable: false },
       ];
 
-      const CONFIRM_TAGS = new Set([
-        "DB1_Pump.Running",
-        "DB1_Pump.SpeedSetpoint_pct",
-        "DB1_Valve.OutletOpen",
-        "DB1_Valve.InletOpening_pct",
-        "DB1_Valve.OutletOpening_pct",
-        "DB1_Valve.RecircOpening_pct",
-        "DB1_Valve.InletIsoOpen",
-        "DB1_Valve.SuctionIsoOpen",
-        "DB1_Valve.OutletIsoOpen",
-        "DB1_Valve.DrainOpen",
-        "DB1_Cmd.PumpStart",
-        "DB1_Cmd.PumpStop",
-        "DB1_Cmd.InletValveOpen",
-        "DB1_Cmd.OutletValveOpen",
-        "DB1_Cmd.ControlValveSetpoint_pct",
-        "DB1_Cmd.AlarmReset",
+      const CATEGORY_B_LEVEL_ALARMS = new Set([
+        "DB1_Alarms.HighLevel",
+        "DB1_Alarms.LowLevel",
+        "DB1_Alarms.HighHighLevel",
+        "DB1_Alarms.LowLowLevel",
+        "DB1_Alarms.HighSwitch_LSH",
+        "DB1_Alarms.LowSwitch_LSL",
       ]);
+
+      function resolveTagCategory(tag, group) {
+        if (tag.startsWith("DB1_Ctrl.") || tag.startsWith("DB1_Cmd.")) return "A_SYS_CTRL";
+        if (tag.startsWith("DB1_Stats.")) return "C_STATISTICS";
+        if (tag.startsWith("DB1_Comm.")) return "F_COMM_DIAG";
+        if (tag.startsWith("DB1_Anim.")) return "E_ANIM_VIS";
+        if (tag.startsWith("DB1_Diag.")) return "D_ALARMS_DIAG";
+        if (CATEGORY_B_LEVEL_ALARMS.has(tag)) return "B_TANK_PROC";
+        if (
+          group === "ALARM" ||
+          tag.endsWith("Fault") ||
+          tag === "DB1_Sensors.AnyFault" ||
+          tag === "DB1_Sensors.FaultedTags" ||
+          tag === "DB1_System.EmergencyStop"
+        ) {
+          return "D_ALARMS_DIAG";
+        }
+        if (group === "TANK" || group === "FLOW" || group === "SENS" || group === "THERM") {
+          return "B_TANK_PROC";
+        }
+        return "E_ANIM_VIS";
+      }
+
       const OUTPUT_TAGS = new Set([
         "DB1_Cmd.PumpStart",
         "DB1_Cmd.PumpStop",
@@ -8088,15 +8737,16 @@
         if (!s.direction) {
           s.direction = OUTPUT_TAGS.has(s.tag) ? "OUTPUT" : s.writable ? "INOUT" : "INPUT";
         }
-        if (s.requiresConfirmation === undefined) {
-          s.requiresConfirmation = CONFIRM_TAGS.has(s.tag);
-        }
+        s.category = resolveTagCategory(s.tag, s.group);
+        // All DB1 tags are strictly Read-Only in the PLC-Master architecture
+        s.writable = false;
+        s.requiresConfirmation = false;
       });
 
       const TAG_SCHEMA_MAP = new Map(TAG_SCHEMA.map((s) => [s.tag, s]));
       const tagMeta = new Map();
       TAG_SCHEMA.forEach((s) => {
-        tagMeta.set(s.tag, { quality: "SIMULATED", lastUpdate: new Date().toISOString(), commStatus: "SIM_LOCAL" });
+        tagMeta.set(s.tag, { quality: "BAD", lastUpdate: null, commStatus: "DISCONNECTED" });
       });
 
       function formatTagTimestamp(iso) {
@@ -8146,6 +8796,7 @@
         flowPhase: 0,
         bubblePhase: 0,
         shaftAngle: 0,
+        animTime: 0,
         activeTagFilter: "ALL",
       };
 
@@ -8707,37 +9358,34 @@
         if (!plcState[block] || !(field in plcState[block])) return false;
         const parseBool = (val) => val === true || val === "true" || val === 1 || val === "1";
 
+        if (tagName === "DB1_System.CameraMode") {
+          const mode = String(rawValue).toUpperCase() === "MANUAL" ? "MANUAL" : "AUTO";
+          plcState.DB1_System.CameraMode = mode;
+          if (mode === "AUTO") sim.cameraTransitionActive = false;
+          syncUiControls();
+          if (!_skipNotify) {
+            tiaListeners.forEach((cb) => {
+              try {
+                cb(tagName, mode, plcState);
+              } catch {
+                /* ignore subscriber errors */
+              }
+            });
+          }
+          return true;
+        }
+
         const schema = TAG_SCHEMA_MAP.get(tagName);
-        if (!schema || !schema.writable) {
-          const msg = `${tagName} is a read-only ${schema?.direction || "INPUT"} tag and cannot be overwritten via DB1 commands.`;
+        if (typeof plcGatewayClient !== "undefined" && plcGatewayClient.isRealPlcMode()) {
+          const msg = `PLC-Master Read-Only Mode: ${tagName} cannot be written from the web UI. Execute Start/Stop & control logic in Siemens TIA Portal.`;
           if (dom?.tiaFootStatus) dom.tiaFootStatus.textContent = msg;
           return false;
         }
 
-        if (
-          typeof plcGatewayClient !== "undefined" &&
-          plcGatewayClient.isRealPlcMode() &&
-          tagName !== "DB1_System.CameraMode"
-        ) {
-          let typedVal = rawValue;
-          if (schema.type === "BOOL") typedVal = parseBool(rawValue);
-          else if (schema.type === "INT") typedVal = Math.round(Number(rawValue));
-          else if (schema.type === "REAL") typedVal = Number(rawValue);
-          else typedVal = String(rawValue);
-
-          plcGatewayClient
-            .writeTag(tagName, typedVal, _confirmed)
-            .then((wrote) => {
-              if (wrote) {
-                dom.tiaFootStatus.textContent = `PLC write OK: ${tagName} = ${String(typedVal)}`;
-              }
-            })
-            .catch((err) => {
-              dom.tiaFootStatus.textContent = `PLC write blocked: ${err.message}`;
-              dom.alarmText.textContent = err.message;
-              dom.alarmText.className = "alarm-msg fault";
-            });
-          return true;
+        if (!schema || !schema.writable) {
+          const msg = `${tagName} is a read-only ${schema?.direction || "INPUT"} tag and cannot be overwritten via DB1 commands.`;
+          if (dom?.tiaFootStatus) dom.tiaFootStatus.textContent = msg;
+          return false;
         }
 
         const eng = hydraulicEngine;
@@ -9012,8 +9660,10 @@
         const payload = {
           project: "Water_Tank_Monitoring_System_FIG1",
           controller: "SIMATIC S7-1500 / OPC UA Gateway",
-          mode: snap?.mode || "SIMULATION",
-          commState: snap?.commState || "SIMULATION",
+          architecture: "PLC_CENTRIC_MASTER_READ_ONLY",
+          plcMasterOnly: true,
+          mode: snap?.mode || "REAL_PLC",
+          commState: snap?.commState || "DISCONNECTED",
           endpoint: snap?.config
             ? snap.config.protocol === "OPC_UA"
               ? snap.config.opcuaEndpoint
@@ -9022,9 +9672,10 @@
           dataBlock: "DB1",
           exportedAt: new Date().toISOString(),
           tags: TAG_SCHEMA.map((s) => {
-            const meta = tagMeta.get(s.tag) || { quality: "SIMULATED", lastUpdate: null, commStatus: "SIM_LOCAL" };
+            const meta = tagMeta.get(s.tag) || { quality: "BAD", lastUpdate: null, commStatus: "DISCONNECTED" };
             return {
               symbolicName: s.tag,
+              category: s.category,
               s7Address: s.s7Addr,
               opcuaNodeId: s.opcuaNodeId,
               dataType: s.type,
@@ -9148,6 +9799,18 @@
         btnStop: document.getElementById("btnStop"),
         btnReset: document.getElementById("btnReset"),
         btnEstop: document.getElementById("btnEstop"),
+        ctrlModePill: document.getElementById("ctrlModePill"),
+        ctrlOperatingModeVal: document.getElementById("ctrlOperatingModeVal"),
+        ctrlEnabledPill: document.getElementById("ctrlEnabledPill"),
+        ctrlEnabledVal: document.getElementById("ctrlEnabledVal"),
+        ctrlReadyPill: document.getElementById("ctrlReadyPill"),
+        ctrlReadyVal: document.getElementById("ctrlReadyVal"),
+        ctrlRunningPill: document.getElementById("ctrlRunningPill"),
+        ctrlRunningVal: document.getElementById("ctrlRunningVal"),
+        ctrlStoppedPill: document.getElementById("ctrlStoppedPill"),
+        ctrlStoppedVal: document.getElementById("ctrlStoppedVal"),
+        ctrlFaultPill: document.getElementById("ctrlFaultPill"),
+        ctrlFaultVal: document.getElementById("ctrlFaultVal"),
         camManualBtn: document.getElementById("camManualBtn"),
         camAutoBtn: document.getElementById("camAutoBtn"),
         camModeHint: document.getElementById("camModeHint"),
@@ -9232,6 +9895,17 @@
         ambientTempInput: document.getElementById("ambientTempInput"),
         heatLossInput: document.getElementById("heatLossInput"),
         heaterPowerInput: document.getElementById("heaterPowerInput"),
+        statsProcessStateHint: document.getElementById("statsProcessStateHint"),
+        statRuntimeVal: document.getElementById("statRuntimeVal"),
+        statCyclesVal: document.getElementById("statCyclesVal"),
+        statTotalsVal: document.getElementById("statTotalsVal"),
+        statRatesVal: document.getElementById("statRatesVal"),
+        statMinMaxVal: document.getElementById("statMinMaxVal"),
+        statCommDiagVal: document.getElementById("statCommDiagVal"),
+        plcAlarmCodeHint: document.getElementById("plcAlarmCodeHint"),
+        plcAlarmDescVal: document.getElementById("plcAlarmDescVal"),
+        plcCommDiagSummaryVal: document.getElementById("plcCommDiagSummaryVal"),
+        plcLastValidVal: document.getElementById("plcLastValidVal"),
         rightTiaOpenBtn: document.getElementById("rightTiaOpenBtn"),
 
         alarmCountPill: document.getElementById("alarmCountPill"),
@@ -9306,6 +9980,8 @@
         diagWrites: document.getElementById("diagWrites"),
         diagTimeouts: document.getElementById("diagTimeouts"),
         diagReconnects: document.getElementById("diagReconnects"),
+        diagHeartbeat: document.getElementById("diagHeartbeat"),
+        diagLastValid: document.getElementById("diagLastValid"),
         diagConnectedSince: document.getElementById("diagConnectedSince"),
         diagLastErr: document.getElementById("diagLastErr"),
 
@@ -9326,6 +10002,28 @@
         confirmCmdCancelX: document.getElementById("confirmCmdCancelX"),
         confirmCmdCancelBtn: document.getElementById("confirmCmdCancelBtn"),
         confirmCmdAcceptBtn: document.getElementById("confirmCmdAcceptBtn"),
+
+        eduLabBtn: document.getElementById("eduLabBtn"),
+        eduLabPanel: document.getElementById("eduLabPanel"),
+        closeEduLabBtn: document.getElementById("closeEduLabBtn"),
+        eduProgressText: document.getElementById("eduProgressText"),
+        eduTourBtn: document.getElementById("eduTourBtn"),
+        eduTourBar: document.getElementById("eduTourBar"),
+        eduTourStopTitle: document.getElementById("eduTourStopTitle"),
+        eduTourTimer: document.getElementById("eduTourTimer"),
+        eduTourCaption: document.getElementById("eduTourCaption"),
+        eduTourFill: document.getElementById("eduTourFill"),
+        eduModuleTabs: document.getElementById("eduModuleTabs"),
+        eduLessonTitle: document.getElementById("eduLessonTitle"),
+        eduLessonFormula: document.getElementById("eduLessonFormula"),
+        eduLessonDesc: document.getElementById("eduLessonDesc"),
+        eduLessonTags: document.getElementById("eduLessonTags"),
+        eduLiveMetrics: document.getElementById("eduLiveMetrics"),
+        eduChecklist: document.getElementById("eduChecklist"),
+        eduStageBtn: document.getElementById("eduStageBtn"),
+        eduFocusBtn: document.getElementById("eduFocusBtn"),
+        eduRealPlcNote: document.getElementById("eduRealPlcNote"),
+        eduNextBtn: document.getElementById("eduNextBtn"),
       };
 
       const refValveTag = document.createElement("div");
@@ -9381,7 +10079,7 @@
       function formatTiaNumeric(schema, val) {
         if (val === null || val === undefined || !Number.isFinite(Number(val))) return "—";
         const num = Number(val);
-        if (schema.type === "INT" || schema.tag.endsWith("_rpm")) {
+        if (schema.type === "INT" || schema.type === "DINT" || schema.tag.endsWith("_rpm")) {
           return Math.round(num).toLocaleString("en-US");
         }
         if (
@@ -9419,7 +10117,13 @@
         tiaEditInputs.clear();
 
         TAG_SCHEMA.forEach((schema) => {
-          if (sim.activeTagFilter !== "ALL" && schema.group !== sim.activeTagFilter) return;
+          if (
+            sim.activeTagFilter !== "ALL" &&
+            schema.category !== sim.activeTagFilter &&
+            schema.group !== sim.activeTagFilter
+          ) {
+            return;
+          }
 
           const tr = document.createElement("tr");
 
@@ -9454,8 +10158,8 @@
 
           const tdQual = document.createElement("td");
           const qualBadge = document.createElement("span");
-          qualBadge.className = "qual-badge simulated";
-          qualBadge.textContent = "SIMULATED";
+          qualBadge.className = "qual-badge bad";
+          qualBadge.textContent = "BAD";
           tdQual.appendChild(qualBadge);
           tiaQualCells.set(schema.tag, qualBadge);
 
@@ -9466,73 +10170,24 @@
 
           const tdComm = document.createElement("td");
           tdComm.className = "tia-comm";
-          tdComm.textContent = "SIM_LOCAL";
+          tdComm.textContent = "DISCONNECTED";
           tiaCommCells.set(schema.tag, tdComm);
 
           const tdEdit = document.createElement("td");
-          if (schema.writable) {
-            if (schema.type === "BOOL") {
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "tia-edit-btn";
-              btn.addEventListener("click", () => {
-                setTiaTag(schema.tag, !Boolean(getTiaTag(schema.tag)));
-              });
-              tdEdit.appendChild(btn);
-              tiaEditInputs.set(schema.tag, { kind: "bool", el: btn });
-            } else if (schema.tag === "DB1_System.CameraMode") {
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "tia-edit-btn";
-              btn.addEventListener("click", () => {
-                const next = getTiaTag(schema.tag) === "AUTO" ? "MANUAL" : "AUTO";
-                setTiaTag(schema.tag, next);
-              });
-              tdEdit.appendChild(btn);
-              tiaEditInputs.set(schema.tag, { kind: "cam", el: btn });
-            } else if (schema.type === "STRING" && (schema.tag === "DB1_Valve.InletChar" || schema.tag === "DB1_Valve.OutletChar")) {
-              const sel = document.createElement("select");
-              sel.className = "tia-edit-input";
-              VALVE_CHARACTERISTICS.forEach((ch) => {
-                const opt = document.createElement("option");
-                opt.value = ch;
-                opt.textContent = ch;
-                sel.appendChild(opt);
-              });
-              sel.addEventListener("change", () => {
-                setTiaTag(schema.tag, sel.value);
-              });
-              tdEdit.appendChild(sel);
-              tiaEditInputs.set(schema.tag, { kind: "select", el: sel });
-            } else if (schema.type === "STRING" && schema.tag.startsWith("DB1_Sensors.") && schema.tag.endsWith("_Fault")) {
-              const sel = document.createElement("select");
-              sel.className = "tia-edit-input";
-              SENSOR_FAULT_MODES.forEach((fm) => {
-                const opt = document.createElement("option");
-                opt.value = fm;
-                opt.textContent = fm;
-                sel.appendChild(opt);
-              });
-              sel.addEventListener("change", () => {
-                setTiaTag(schema.tag, sel.value);
-              });
-              tdEdit.appendChild(sel);
-              tiaEditInputs.set(schema.tag, { kind: "select", el: sel });
-            } else {
-              const inp = document.createElement("input");
-              inp.type = "number";
-              inp.className = "tia-edit-input";
-              inp.step = String(schema.step || 1);
-              inp.addEventListener("change", () => {
-                setTiaTag(schema.tag, Number(inp.value));
-              });
-              tdEdit.appendChild(inp);
-              tiaEditInputs.set(schema.tag, { kind: "number", el: inp });
-            }
+          if (schema.tag === "DB1_System.CameraMode") {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tia-edit-btn";
+            btn.addEventListener("click", () => {
+              const next = getTiaTag(schema.tag) === "AUTO" ? "MANUAL" : "AUTO";
+              setTiaTag(schema.tag, next);
+            });
+            tdEdit.appendChild(btn);
+            tiaEditInputs.set(schema.tag, { kind: "cam", el: btn });
           } else {
             const roSpan = document.createElement("span");
             roSpan.className = "tia-s7-addr";
-            roSpan.textContent = "READ-ONLY";
+            roSpan.textContent = `${(schema.category || "E").slice(0, 1)} · READ-ONLY`;
             tdEdit.appendChild(roSpan);
           }
 
@@ -9618,9 +10273,11 @@
       const plcGatewayClient = {
         token: null, // Strictly in-memory bearer token (never stored in browser storage)
         snapshot: {
-          mode: "SIMULATION",
-          commState: "SIMULATION",
+          mode: "REAL_PLC",
+          commState: "DISCONNECTED",
+          plcMasterOnly: true,
           hardwareConnected: false,
+          lastValidProcessUpdate: null,
           config: {
             protocol: "S7_RFC1006",
             host: "192.168.101.23",
@@ -9654,6 +10311,10 @@
             lastPollAt: null,
             lastErrorCode: null,
             lastErrorMessage: null,
+            heartbeatValue: null,
+            heartbeatLastChangeAt: null,
+            heartbeatHealthy: false,
+            heartbeatStalledSince: null,
           },
           tags: {},
           timestamp: null,
@@ -9776,7 +10437,7 @@
         _syncConfigFieldsFromSnapshot() {
           const c = this.snapshot?.config;
           if (!c) return;
-          dom.plcModeSelect.value = this.snapshot.mode || "SIMULATION";
+          dom.plcModeSelect.value = this.snapshot.mode || "REAL_PLC";
           dom.plcProtocolSelect.value = c.protocol || "S7_RFC1006";
           dom.plcHostInput.value = c.host || "";
           dom.plcPortInput.value = String(c.port ?? 102);
@@ -9835,7 +10496,7 @@
           this.token = null;
           dom.plcPasscodeInput.value = "";
           await this.fetchStatus();
-          this.setBanner("Operator authorization revoked and gateway reverted safely to Simulation Mode.", "warn");
+          this.setBanner("Operator monitoring authorization revoked and hardware PLC link closed.", "warn");
         },
 
         collectConfigPayload() {
@@ -9854,35 +10515,9 @@
 
         async saveConfigAndMode() {
           const cfg = this.collectConfigPayload();
-          const targetMode = dom.plcModeSelect.value;
           await this._request("/api/plc/config", { method: "POST", body: cfg });
-          if (targetMode === "REAL_PLC" && this.snapshot.mode !== "REAL_PLC") {
-            const ok = await this.openConfirmModal({
-              title: "Switch to Real PLC Mode",
-              sub: "Authoritative Hardware State Override",
-              body: "Switching to REAL_PLC disables simulated hydraulics. If PLC communication is offline or fails, all process tags will show Quality: BAD.",
-              tag: "GATEWAY.MODE",
-              value: `REAL_PLC (${cfg.protocol === "OPC_UA" ? cfg.opcuaEndpoint : `${cfg.host}:${cfg.port}`})`,
-            });
-            if (!ok) {
-              dom.plcModeSelect.value = this.snapshot.mode;
-              return;
-            }
-            const res = await this._request("/api/plc/mode", {
-              method: "POST",
-              body: { mode: "REAL_PLC", confirmed: true },
-            });
-            this._applySnapshot(res.status);
-          } else if (targetMode === "SIMULATION" && this.snapshot.mode !== "SIMULATION") {
-            const res = await this._request("/api/plc/mode", {
-              method: "POST",
-              body: { mode: "SIMULATION", confirmed: true },
-            });
-            this._applySnapshot(res.status);
-          } else {
-            await this.fetchStatus();
-          }
-          this.setBanner("PLC endpoint configuration saved.", "ok");
+          await this.fetchStatus();
+          this.setBanner("PLC endpoint configuration saved. Gateway remains in Read-Only REAL_PLC monitor mode.", "ok");
         },
 
         async connect() {
@@ -9916,26 +10551,10 @@
           this._applySnapshot(res.status);
         },
 
-        async writeTag(tag, value, confirmed = false) {
-          const schema = TAG_SCHEMA_MAP.get(tag);
-          let finalConfirmed = Boolean(confirmed);
-          if (!finalConfirmed && schema?.requiresConfirmation) {
-            finalConfirmed = await this.openConfirmModal({
-              title: "Confirm PLC Write Command",
-              sub: `${schema.s7Addr} · ${schema.direction}`,
-              body: "You are commanding a real PLC DB1 write. Hardware safety interlocks (E-Stop, LSH-101, LSL-101) remain enforced.",
-              tag,
-              value: String(value),
-            });
-            if (!finalConfirmed) return false;
-          }
-          const res = await this._request("/api/plc/write", {
-            method: "POST",
-            body: { tag, value, confirmed: finalConfirmed },
-          });
-          this._applySnapshot(res.status);
-          this.setBanner(`Write verified (${res.write.rttMs} ms): ${tag} = ${String(res.write.value)}`, "ok");
-          return true;
+        async writeTag(tag) {
+          const msg = `PLC-Master Read-Only Policy: Web HMI cannot write ${tag}. Execute Start/Stop and process logic exclusively inside Siemens TIA Portal.`;
+          this.setBanner(msg, "bad");
+          throw new Error(msg);
         },
 
         openPlcModal() {
@@ -9978,7 +10597,7 @@
           const cfg = s.config || {};
           const isAuthed = Boolean(auth.authorized && this.token);
 
-          dom.plcModalSub.textContent = `MODE: ${s.mode} · STATE: ${s.commState}`;
+          dom.plcModalSub.textContent = `MODE: ${s.mode} · STATE: ${s.commState} · PLC MASTER READ-ONLY`;
           dom.plcPasscodeField.hidden = !auth.requiresPasscode;
           dom.plcAuthBadge.textContent = isAuthed
             ? `AUTHORIZED: ${auth.operator}`
@@ -9999,11 +10618,11 @@
           } else {
             dom.plcSafetyBanner.className = "plc-banner warn";
             dom.plcSafetyBanner.textContent =
-              "Safety Default: Application starts in Simulation Mode with no automatic PLC writes or socket connections. Authorize operator control and confirm target endpoints before connecting hardware.";
+              "PLC-Master Read-Only Policy: All process control, Start/Stop logic, sequences, and alarms execute exclusively inside Siemens TIA Portal. This web application connects as a read-only monitor and starts DISCONNECTED with Quality BAD.";
           }
 
           dom.plcLastPollLabel.textContent = `Last Poll: ${formatTagTimestamp(diag.lastPollAt)}`;
-          dom.diagState.textContent = s.commState || "SIMULATION";
+          dom.diagState.textContent = s.commState || "DISCONNECTED";
           if (dom.diagTransport) {
             dom.diagTransport.textContent = this.socketConnected ? "Socket.IO LIVE" : "HTTP Backup";
           }
@@ -10012,9 +10631,19 @@
               ? `${diag.rttMs} ms / avg ${diag.avgRttMs ?? diag.rttMs} ms`
               : "—";
           dom.diagReads.textContent = `${diag.readSuccessCount ?? 0} / ${diag.readFailureCount ?? 0}`;
-          dom.diagWrites.textContent = `${diag.writeSuccessCount ?? 0} / ${diag.writeFailureCount ?? 0}`;
-          dom.diagTimeouts.textContent = String(diag.timeoutCount ?? 0);
-          dom.diagReconnects.textContent = String(diag.reconnectAttempts ?? 0);
+          if (dom.diagHeartbeat) {
+            dom.diagHeartbeat.textContent =
+              diag.heartbeatValue !== null && diag.heartbeatValue !== undefined
+                ? `${diag.heartbeatValue} (${diag.heartbeatHealthy ? "OK" : "STALL"})`
+                : "—";
+          }
+          if (dom.diagLastValid) {
+            dom.diagLastValid.textContent = formatTagTimestamp(diag.lastValidProcessUpdate);
+          }
+          dom.diagTimeouts.textContent = `${diag.timeoutCount ?? 0} / ${diag.reconnectAttempts ?? 0}`;
+          if (dom.diagReconnects) {
+            dom.diagReconnects.textContent = String(diag.reconnectAttempts ?? 0);
+          }
           dom.diagConnectedSince.textContent = `Connected Since: ${formatTagTimestamp(diag.connectedSince)}`;
           dom.diagLastErr.textContent = diag.lastErrorCode
             ? `${diag.lastErrorCode}: ${diag.lastErrorMessage || ""}`
@@ -10032,10 +10661,10 @@
       function syncUiControls() {
         const realMode = typeof plcGatewayClient !== "undefined" && plcGatewayClient.isRealPlcMode();
         const hwConnected = typeof plcGatewayClient !== "undefined" && plcGatewayClient.isHardwareConnected();
-        const commState = (typeof plcGatewayClient !== "undefined" && plcGatewayClient.snapshot?.commState) || "SIMULATION";
+        const commState = (typeof plcGatewayClient !== "undefined" && plcGatewayClient.snapshot?.commState) || "DISCONNECTED";
 
         const running = Boolean(plcState.DB1_Pump.Running);
-        const pState = plcState.DB1_Pump.State || (realMode ? "NO_DATA" : "OFF");
+        const pState = plcState.DB1_Pump.State || (realMode ? "OFFLINE" : "OFF");
         const camAuto = plcState.DB1_System.CameraMode === "AUTO";
         const flowSim = Boolean(plcState.DB1_System.LiveFlowPhysics);
         const estopActive = Boolean(plcState.DB1_System.EmergencyStop);
@@ -10054,8 +10683,35 @@
         const diamStr = hasRad ? (Number(rawRad) * 2).toFixed(2) : "—";
         const areaStr = hasArea ? Number(rawArea).toFixed(2) : "—";
 
-        dom.btnStart.classList.toggle("is-active", running && pState !== "FAULT" && !estopActive);
-        dom.btnStop.classList.toggle("is-active", !running || pState === "FAULT" || estopActive);
+        const sysEnabled = Boolean(plcState.DB1_Ctrl.SystemEnabled);
+        const sysReady = Boolean(plcState.DB1_Ctrl.SystemReady);
+        const sysRunning = realMode ? hwConnected && Boolean(plcState.DB1_Ctrl.SystemRunning) : running && pState !== "FAULT" && !estopActive;
+        const sysStopped = realMode ? !hwConnected || Boolean(plcState.DB1_Ctrl.SystemStopped) : !running || pState === "FAULT" || estopActive;
+        const sysFault = Boolean(plcState.DB1_Ctrl.SystemFault) || pState === "FAULT" || estopActive;
+        const resetCmd = Boolean(plcState.DB1_Ctrl.ResetCmd);
+        const opModeStr = realMode ? (!hwConnected ? "OFFLINE" : String(plcState.DB1_Ctrl.OperatingMode || "STOPPED")) : "SIM";
+
+        dom.btnStart.disabled = realMode;
+        dom.btnStop.disabled = realMode;
+        dom.btnReset.disabled = realMode;
+        dom.btnStart.classList.toggle("is-active", sysRunning && !sysFault);
+        dom.btnStop.classList.toggle("is-active", sysStopped || sysFault);
+        dom.btnReset.classList.toggle("is-active", resetCmd);
+
+        if (dom.ctrlOperatingModeVal) {
+          dom.ctrlOperatingModeVal.textContent = opModeStr;
+          dom.ctrlModePill.className = `plc-ctrl-pill ${!hwConnected && realMode ? "fault" : sysRunning ? "active" : ""}`;
+          dom.ctrlEnabledVal.textContent = realMode && !hwConnected ? "BAD" : sysEnabled ? "ON" : "OFF";
+          dom.ctrlEnabledPill.className = `plc-ctrl-pill ${realMode && !hwConnected ? "fault" : sysEnabled ? "active" : ""}`;
+          dom.ctrlReadyVal.textContent = realMode && !hwConnected ? "BAD" : sysReady ? "YES" : "NO";
+          dom.ctrlReadyPill.className = `plc-ctrl-pill ${realMode && !hwConnected ? "fault" : sysReady ? "active" : ""}`;
+          dom.ctrlRunningVal.textContent = realMode && !hwConnected ? "BAD" : sysRunning ? "ON" : "OFF";
+          dom.ctrlRunningPill.className = `plc-ctrl-pill ${realMode && !hwConnected ? "fault" : sysRunning ? "active" : ""}`;
+          dom.ctrlStoppedVal.textContent = realMode && !hwConnected ? "BAD" : sysStopped ? "YES" : "NO";
+          dom.ctrlStoppedPill.className = `plc-ctrl-pill ${realMode && !hwConnected ? "fault" : sysStopped ? "warn" : ""}`;
+          dom.ctrlFaultVal.textContent = realMode && !hwConnected ? "BAD" : sysFault ? "FLT" : "OK";
+          dom.ctrlFaultPill.className = `plc-ctrl-pill ${realMode && !hwConnected ? "fault" : sysFault ? "fault" : "active"}`;
+        }
 
         dom.btnEstop.disabled = realMode;
         dom.btnEstop.classList.toggle("active", estopActive);
@@ -10074,18 +10730,43 @@
           dom.btnEstop.title = "Simulation-only Emergency Stop interlock test (requires confirmation)";
         }
 
-        // Disable simulation-only bench test inputs whenever REAL_PLC mode is active
+        // Disable all write/control inputs whenever REAL_PLC mode is active (strictly Read-Only monitor)
         const simOnlyEls = [
           dom.leftLevelSlider,
           dom.leftLevelNum,
           dom.rightLevelInput,
+          dom.maxLevelInput,
+          dom.maxCapacityInput,
+          dom.rightCapInput,
           dom.leftInletSlider,
           dom.leftInletNum,
+          dom.leftOutletSlider,
+          dom.leftValveBtn,
+          dom.isoInletBtn,
+          dom.isoSuctionBtn,
+          dom.isoOutletBtn,
+          dom.recircValveBtn,
+          dom.drainValveBtn,
+          dom.pumpSpeedSlider,
+          dom.pumpSpeedNum,
+          dom.pumpRatedPowerInput,
+          dom.pumpRatedRpmInput,
+          dom.pumpMinSucInput,
+          dom.pumpMaxPressInput,
+          dom.inletCharSelect,
+          dom.inletCvInput,
+          dom.outletCharSelect,
+          dom.outletCvInput,
+          dom.recircPctInput,
           dom.valveFaultToggleBtn,
           dom.sensorFaultSelect,
           dom.sensorOffsetInput,
           dom.sensorNoiseInput,
+          dom.resetTotalizerBtn,
           dom.clearSensorFaultsBtn,
+          dom.ambientTempInput,
+          dom.heatLossInput,
+          dom.heaterPowerInput,
           dom.togFlowSim,
         ];
         simOnlyEls.forEach((el) => {
@@ -10097,9 +10778,9 @@
             ? "Simulation Mode: local hydraulic engine + live Socket.IO historian"
             : "Simulation Mode: local hydraulic engine active";
         } else if (commState === "CONNECTED") {
-          dom.tiaFootStatus.textContent = `Real PLC Mode (${plcGatewayClient.snapshot.config.protocol}): live hardware cyclic reads active`;
+          dom.tiaFootStatus.textContent = `PLC-Master Read-Only (${plcGatewayClient.snapshot.config.protocol}): monitoring 163 live DB1 tags`;
         } else {
-          dom.tiaFootStatus.textContent = `Real PLC Mode (${commState}): waiting for hardware — Quality BAD`;
+          dom.tiaFootStatus.textContent = `PLC-Master Mode (${commState}): awaiting live TIA Portal S7/OPC UA connection — Quality BAD`;
         }
 
         const is2d = sim.viewMode === "2D";
@@ -10335,26 +11016,26 @@
         }
       }
 
-      // Start / Stop / Reset / Emergency Stop
+      // Start / Stop / Reset / Emergency Stop (Read-Only indicators in PLC-Master Mode)
       dom.btnStart.addEventListener("click", () => {
         if (plcGatewayClient.isRealPlcMode()) {
-          setTiaTag("DB1_Cmd.PumpStart", true);
-        } else {
-          setTiaTag("DB1_Pump.Running", true);
+          dom.tiaFootStatus.textContent = "Start command executes exclusively inside Siemens TIA Portal (DB1_Ctrl.StartCmd).";
+          return;
         }
+        setTiaTag("DB1_Pump.Running", true);
       });
 
       dom.btnStop.addEventListener("click", () => {
         if (plcGatewayClient.isRealPlcMode()) {
-          setTiaTag("DB1_Cmd.PumpStop", true);
-        } else {
-          setTiaTag("DB1_Pump.Running", false);
+          dom.tiaFootStatus.textContent = "Stop command executes exclusively inside Siemens TIA Portal (DB1_Ctrl.StopCmd).";
+          return;
         }
+        setTiaTag("DB1_Pump.Running", false);
       });
 
       dom.btnReset.addEventListener("click", () => {
         if (plcGatewayClient.isRealPlcMode()) {
-          setTiaTag("DB1_Cmd.AlarmReset", true);
+          dom.tiaFootStatus.textContent = "Reset command executes exclusively inside Siemens TIA Portal (DB1_Ctrl.ResetCmd).";
           return;
         }
         hydraulicEngine.reset();
@@ -10465,6 +11146,9 @@
       });
 
       controls.addEventListener("start", () => {
+        if (typeof stopGuidedTour === "function" && eduState.tourActive) {
+          stopGuidedTour(false);
+        }
         sim.cameraTransitionActive = false;
         const needsViewReset = sim.cameraView !== "orbit";
         sim.cameraView = "orbit";
@@ -10624,8 +11308,7 @@
       });
       dom.resetTotalizerBtn.addEventListener("click", () => {
         if (plcGatewayClient.isRealPlcMode()) {
-          setTiaTag("DB1_Sensors.FT101_TotalReset", true);
-          setTiaTag("DB1_Sensors.FT102_TotalReset", true);
+          dom.tiaFootStatus.textContent = "Flow totalizers are reset in TIA Portal (DB1_Sensors.FT101_TotalReset / FT102_TotalReset).";
         } else {
           simBenchAction("resetTotalizers", true);
         }
@@ -10700,6 +11383,480 @@
       dom.leftTiaOpenBtn.addEventListener("click", () => toggleTiaDrawer(true));
       dom.rightTiaOpenBtn.addEventListener("click", () => toggleTiaDrawer(true));
       dom.closeTiaDrawerBtn.addEventListener("click", () => toggleTiaDrawer(false));
+
+      // Interactive Process & PLC Training Lab + 25s Guided Tour
+      const EDU_MODULES = [
+        {
+          id: "mass-balance",
+          tabLabel: "01 Mass",
+          title: "01. Tank Mass Balance & Hydrostatic Head",
+          formula: "dV/dt = Q_in − (Q_out + Q_drain)  ·  P_hydro = ρ·g·h",
+          desc: "A cylindrical vessel integrates net volumetric flow into liquid height h = V / (πr²). Radar transmitter LT-101 tracks level while hydrostatic sensor PT-101 measures static column pressure at the tank base.",
+          tags: "DB1_Tank.WaterLevel_m · DB1_Flow.Inlet_Lmin · DB1_Flow.Outlet_Lmin · DB1_Flow.Pressure_bar",
+          focus: () => {
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("tank");
+          },
+          stage: () => {
+            if (plcGatewayClient.isRealPlcMode()) return;
+            hydraulicEngine.reset();
+            simBenchAction("waterLevelM", 1.8);
+            simBenchAction("inletFlowLmin", 140);
+            setTiaTag("DB1_Valve.InletIsoOpen", true);
+            setTiaTag("DB1_Valve.OutletIsoOpen", true);
+            setTiaTag("DB1_Valve.OutletOpen", true);
+            setTiaTag("DB1_Valve.OutletOpening_pct", 65);
+            setTiaTag("DB1_Valve.DrainOpen", false);
+            if (!plcState.DB1_System.LiveFlowPhysics) setTiaTag("DB1_System.LiveFlowPhysics", true);
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("tank");
+          },
+          metrics: (hyd) => [
+            { k: "LT-101 Level", v: hyd.levelM !== null ? `${hyd.levelM.toFixed(2)} m (${Math.round(hyd.levelPct ?? 0)}%)` : "BAD" },
+            { k: "Net Flow (dV/dt)", v: hyd.netLmin !== null ? `${hyd.netLmin >= 0 ? "+" : ""}${Math.round(hyd.netLmin)} L/min` : "BAD" },
+            { k: "PT-101 Hydro", v: hyd.hydroBar !== null ? `${hyd.hydroBar.toFixed(3)} bar` : "BAD" },
+          ],
+          steps: [
+            {
+              text: "Set Inlet FCV-101 above 100 L/min (left slider or Stage Scenario)",
+              check: (hyd) => (hyd.sensors.ft101.scadaValue ?? 0) > 100,
+            },
+            {
+              text: "Close Outlet FCV-102 to 0% (click OPEN button or slide to 0%) to accumulate water",
+              check: (hyd) => hyd.valvesList.fcv102.actualPct < 5,
+            },
+            {
+              text: "Observe positive net accumulation (> +80 L/min) raising LT-101 & PT-101",
+              check: (hyd) => (hyd.netLmin ?? 0) > 80 && plcState.DB1_System.LiveFlowPhysics,
+            },
+          ],
+        },
+        {
+          id: "pump-deadhead",
+          tabLabel: "02 Pump",
+          title: "02. Centrifugal Pump Curve, Dead-Head & Bypass",
+          formula: "H = H_0·(n/n_0)² − k·Q²  ·  P_shaft = ρ·g·Q·H / η",
+          desc: "When centrifugal pump P-101 runs against a closed discharge valve (HV-102 or FCV-102 shut) with zero recirculation, discharge pressure rises toward shutoff head and mechanical energy heats the trapped fluid.",
+          tags: "DB1_Pump.Speed_rpm · DB1_Flow.Pressure_bar · DB1_Valve.RecircOpening_pct · DB1_Alarms.DeadHead",
+          focus: () => {
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("pump");
+          },
+          stage: () => {
+            if (plcGatewayClient.isRealPlcMode()) return;
+            hydraulicEngine.reset();
+            simBenchAction("waterLevelM", 2.6);
+            setTiaTag("DB1_Pump.Running", true);
+            setTiaTag("DB1_Valve.SuctionIsoOpen", true);
+            setTiaTag("DB1_Valve.OutletIsoOpen", true);
+            setTiaTag("DB1_Valve.OutletOpen", true);
+            setTiaTag("DB1_Valve.OutletOpening_pct", 80);
+            setTiaTag("DB1_Valve.RecircOpening_pct", 0);
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("pump");
+          },
+          metrics: (hyd) => [
+            { k: "P-101 Speed", v: `${hyd.speedRpm !== null ? Math.round(hyd.speedRpm) : "---"} RPM` },
+            { k: "PT-102 Discharge", v: hyd.pumpPressBar !== null ? `${hyd.pumpPressBar.toFixed(2)} bar` : "BAD" },
+            { k: "HV-103 Bypass", v: `${Math.round(hyd.valvesList.hv103.actualPct)}% (${Math.round(sim.curRecirc)} L/m)` },
+          ],
+          steps: [
+            {
+              text: "Ensure Pump P-101 is RUNNING and set HV-103 Bypass to 0% (click RECIRC or Parameters)",
+              check: (hyd) => hyd.operatingState === "RUNNING" && hyd.valvesList.hv103.actualPct <= 1,
+            },
+            {
+              text: "Shut Outlet Isolation HV-102 (OUT ISO chip) to trigger Dead-Head alarm",
+              check: (hyd) => Boolean(plcState.DB1_Alarms.DeadHead) || (hyd.operatingState === "RUNNING" && !plcState.DB1_Valve.OutletIsoOpen && hyd.valvesList.hv103.actualPct <= 1),
+            },
+            {
+              text: "Open Recirculation HV-103 (> 15%) to restore minimum pump cooling flow",
+              check: (hyd) => hyd.valvesList.hv103.actualPct >= 15 && !plcState.DB1_Alarms.DeadHead,
+            },
+          ],
+        },
+        {
+          id: "dry-run-interlock",
+          tabLabel: "03 Interlock",
+          title: "03. PLC Safety Interlocks & Dry-Run Protection",
+          formula: "Trip if P_suction < MinSuction_bar OR HV-101 Closed",
+          desc: "Centrifugal pumps suffer cavitation and mechanical seal damage if starved of suction head. The PLC latches a Dry-Run fault when HV-101 closes or tank level drops below LSL-101, blocking restart until cleared.",
+          tags: "DB1_Valve.SuctionIsoOpen · DB1_Alarms.DryRun · DB1_Pump.Fault · DB1_Cmd.PumpStart",
+          focus: () => {
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("pump");
+          },
+          stage: () => {
+            if (plcGatewayClient.isRealPlcMode()) return;
+            hydraulicEngine.reset();
+            simBenchAction("waterLevelM", 2.5);
+            setTiaTag("DB1_Valve.SuctionIsoOpen", true);
+            setTiaTag("DB1_Pump.Running", true);
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("pump");
+          },
+          metrics: (hyd) => [
+            { k: "Pump State", v: hyd.operatingState },
+            { k: "HV-101 Suction", v: plcState.DB1_Valve.SuctionIsoOpen ? "OPEN" : "CLOSED" },
+            { k: "Dry-Run Latch", v: plcState.DB1_Alarms.DryRun ? "TRIPPED" : "NORMAL" },
+          ],
+          steps: [
+            {
+              text: "With P-101 running, close Suction Valve HV-101 (SUC ISO chip) to trip Dry-Run",
+              check: () => Boolean(plcState.DB1_Alarms.DryRun) || !plcState.DB1_Valve.SuctionIsoOpen,
+            },
+            {
+              text: "Re-open Suction Valve HV-101 (SUC ISO) to restore NPSH permissive",
+              check: () => Boolean(plcState.DB1_Valve.SuctionIsoOpen),
+            },
+            {
+              text: "Press Reset then Start to clear the fault latch and restart P-101",
+              check: (hyd) => !plcState.DB1_Alarms.DryRun && (hyd.operatingState === "RUNNING" || hyd.operatingState === "STARTING") && Boolean(plcState.DB1_Valve.SuctionIsoOpen),
+            },
+          ],
+        },
+        {
+          id: "analog-scaling",
+          tabLabel: "04 4-20mA",
+          title: "04. 4–20 mA Loop & S7 Analog Scaling (IW)",
+          formula: "I_mA = 4 + 16·(PV/Span)  ·  IW = round(27648 · (I_mA − 4) / 16)",
+          desc: "Industrial transmitters convert physical measurements into a 4–20 mA current loop sampled by Siemens S7 analog cards (0..27648 counts). Wire breaks (<3.6 mA) or over-range (>20.5 mA) flag Quality: BAD.",
+          tags: "DB1_Sensors.LT101_mA · DB1_Sensors.LT101_RawIW · DB1_Sensors.LT101_Quality",
+          focus: () => {
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("operator");
+            if (dom.rightColumn.style.display === "none") {
+              dom.rightColumn.style.display = "";
+            }
+          },
+          stage: () => {
+            if (plcGatewayClient.isRealPlcMode()) return;
+            simBenchAction("clearSensorFaults", true);
+            sim.selectedSensorId = "lt101";
+            if (dom.rightColumn.style.display === "none") {
+              dom.rightColumn.style.display = "";
+            }
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("operator");
+            syncUiControls();
+          },
+          metrics: () => {
+            const sen = hydraulicEngine.getSensor(sim.selectedSensorId) || hydraulicEngine.state.sensors.lt101;
+            return [
+              { k: `${sen.tag} Loop`, v: `${sen.maSignal.toFixed(2)} mA` },
+              { k: `PLC ${sen.plcAddress}`, v: `${Math.round(sen.plcRawCounts).toLocaleString("en-US")} cts` },
+              { k: "Channel Quality", v: `${sen.quality} (${sen.faultMode})` },
+            ];
+          },
+          steps: [
+            {
+              text: "In Parameters → Instrumentation, set Fault Mode to DISCONNECTED or OUT_OF_RANGE",
+              check: (hyd) => hyd.sensorsSummary.badCount > 0,
+            },
+            {
+              text: "Observe 4–20 mA loop drop/saturate and SCADA display switch to BAD (NO DATA)",
+              check: (hyd) => hyd.sensorsSummary.badCount > 0 && Boolean(plcState.DB1_Alarms.SensorFault),
+            },
+            {
+              text: "Click 'Clear Sensor Faults' to restore 7/7 GOOD loop health",
+              check: (hyd) => hyd.sensorsSummary.badCount === 0 && hyd.sensorsSummary.uncertainCount === 0,
+            },
+          ],
+        },
+        {
+          id: "pid-tia",
+          tabLabel: "05 P&ID",
+          title: "05. ISA-5.1 P&ID Schematic & TIA DB1 Control",
+          formula: "LT/FT/PT/TT (Transmitters) · FCV/HV/DV (Final Control Elements)",
+          desc: "Operators switch to a 2D P&ID schematic to trace piping, interlocks, and valve states without 3D occlusion. Clicking equipment in 2D P&ID or editing DB1 outputs commands the same TIA Portal tags.",
+          tags: "DB1_Valve.DrainOpen · DB1_Cmd.ControlValveSetpoint_pct · window.TIA_TAGS",
+          focus: () => {
+            setViewMode("2D");
+          },
+          stage: () => {
+            if (plcGatewayClient.isRealPlcMode()) return;
+            setViewMode("2D");
+            setTiaTag("DB1_Valve.DrainOpen", false);
+          },
+          metrics: (hyd) => [
+            { k: "Active Viewport", v: sim.viewMode === "2D" ? "2D P&ID PLAN" : "3D TWIN" },
+            { k: "DV-101 Drain", v: plcState.DB1_Valve.DrainOpen ? `OPEN (${Math.round(sim.curDrainFlow)} L/m)` : "CLOSED" },
+            { k: "TIA Drawer", v: dom.tiaDrawer.classList.contains("open") ? "INSPECTING DB1" : "CLOSED" },
+          ],
+          steps: [
+            {
+              text: "Switch to the 2D P&ID Plan viewport",
+              check: () => sim.viewMode === "2D",
+            },
+            {
+              text: "Open Tank Drain DV-101 (click DRAIN chip or click DV-101 on the 2D P&ID)",
+              check: () => Boolean(plcState.DB1_Valve.DrainOpen),
+            },
+            {
+              text: "Open 'TIA Tag Monitor' to inspect live DB1 offsets & symbolic tags",
+              check: () => dom.tiaDrawer.classList.contains("open"),
+            },
+          ],
+        },
+      ];
+
+      const EDU_TOUR_STOPS = [
+        {
+          startSec: 0,
+          endSec: 4.5,
+          title: "1/6 · Operator Overview & SCADA Architecture",
+          caption: "Welcome to the Fig. 1 Digital Twin. Read-only monitoring displays 7 transmitters, 7 valves, and 163 TIA Portal DB1 tags.",
+          apply: () => {
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("operator");
+          },
+        },
+        {
+          startSec: 4.5,
+          endSec: 9.0,
+          title: "2/6 · Cutaway Vessel, LT-101 Radar & Level Switches",
+          caption: "Inside the cylindrical cutaway tank: radar probe LT-101 tracks continuous height h, while LSH-101 (85%) and LSL-101 (15%) guard limits.",
+          apply: () => {
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("tank");
+          },
+        },
+        {
+          startSec: 9.0,
+          endSec: 13.5,
+          title: "3/6 · Centrifugal Pump P-101 & Suction Valve HV-101",
+          caption: "VFD-driven centrifugal pump P-101 draws through suction valve HV-101, boosting head monitored by discharge gauge PT-102.",
+          apply: () => {
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("pump");
+          },
+        },
+        {
+          startSec: 13.5,
+          endSec: 17.5,
+          title: "4/6 · Inlet/Outlet Control Valves & Flow Loops",
+          caption: "Side elevation highlights FCV-101 (inlet) and FCV-102 (outlet) control valves plus recirculation bypass HV-103.",
+          apply: () => {
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("side");
+          },
+        },
+        {
+          startSec: 17.5,
+          endSec: 21.0,
+          title: "5/6 · Skid Layout & MCC VFD Drive Cabinet",
+          caption: "Overhead view shows the fixed steel mounting skid, piping manifold geometry, and MCC-101 S7-1500 drive cabinet.",
+          apply: () => {
+            if (sim.viewMode === "2D") setViewMode("3D");
+            setCameraView("top");
+          },
+        },
+        {
+          startSec: 21.0,
+          endSec: 25.0,
+          title: "6/6 · ISA-5.1 2D P&ID Schematic & Complete",
+          caption: "Switching to 2D P&ID mode displays live flow paths, 4–20 mA signals, and interactive equipment controls.",
+          apply: () => {
+            setViewMode("2D");
+          },
+        },
+      ];
+
+      const eduState = {
+        activeIndex: 0,
+        completedIds: new Set(),
+        tourActive: false,
+        tourStartMs: 0,
+        lastTourStopIdx: -1,
+        lastRenderMs: 0,
+        stepEls: [],
+        metricValEls: [],
+      };
+
+      let lastHydSnapshot = null;
+
+      function buildEduTabs() {
+        dom.eduModuleTabs.innerHTML = "";
+        EDU_MODULES.forEach((mod, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `edu-tab${idx === eduState.activeIndex ? " active" : ""}${eduState.completedIds.has(mod.id) ? " done" : ""}`;
+          btn.textContent = mod.tabLabel;
+          btn.title = mod.title;
+          btn.addEventListener("click", () => selectEduModule(idx));
+          dom.eduModuleTabs.appendChild(btn);
+        });
+      }
+
+      function renderEduModuleStatic() {
+        const mod = EDU_MODULES[eduState.activeIndex];
+        dom.eduLessonTitle.textContent = mod.title;
+        dom.eduLessonFormula.textContent = mod.formula;
+        dom.eduLessonDesc.textContent = mod.desc;
+        dom.eduLessonTags.textContent = `TIA DB1: ${mod.tags}`;
+
+        dom.eduLiveMetrics.innerHTML = "";
+        eduState.metricValEls = [];
+        for (let i = 0; i < 3; i++) {
+          const cell = document.createElement("div");
+          cell.className = "edu-metric-cell";
+          const kEl = document.createElement("span");
+          kEl.className = "edu-metric-k";
+          const vEl = document.createElement("span");
+          vEl.className = "edu-metric-v";
+          cell.appendChild(kEl);
+          cell.appendChild(vEl);
+          dom.eduLiveMetrics.appendChild(cell);
+          eduState.metricValEls.push({ kEl, vEl });
+        }
+
+        dom.eduChecklist.innerHTML = "";
+        eduState.stepEls = mod.steps.map((step) => {
+          const row = document.createElement("div");
+          row.className = "edu-check-item";
+          const mark = document.createElement("span");
+          mark.className = "edu-check-mark";
+          mark.textContent = "○";
+          const txt = document.createElement("span");
+          txt.textContent = step.text;
+          row.appendChild(mark);
+          row.appendChild(txt);
+          dom.eduChecklist.appendChild(row);
+          return { row, mark };
+        });
+
+        buildEduTabs();
+        dom.eduProgressText.textContent = `${eduState.completedIds.size} / ${EDU_MODULES.length} labs verified · Live Digital Twin Exercises`;
+      }
+
+      function selectEduModule(idx) {
+        eduState.activeIndex = ((idx % EDU_MODULES.length) + EDU_MODULES.length) % EDU_MODULES.length;
+        renderEduModuleStatic();
+        if (typeof lastHydSnapshot !== "undefined" && lastHydSnapshot) {
+          updateEduLabLive(lastHydSnapshot, true);
+        }
+      }
+
+      function stopGuidedTour(returnToOperator = false) {
+        if (!eduState.tourActive) return;
+        eduState.tourActive = false;
+        eduState.lastTourStopIdx = -1;
+        dom.eduTourBtn.textContent = "25s Guided Tour";
+        dom.eduTourBtn.classList.remove("running");
+        dom.eduTourBar.hidden = true;
+        if (returnToOperator) {
+          if (sim.viewMode === "2D") setViewMode("3D");
+          setCameraView("operator");
+        }
+      }
+
+      function startGuidedTour() {
+        if (eduState.tourActive) {
+          stopGuidedTour(false);
+          return;
+        }
+        eduState.tourActive = true;
+        eduState.tourStartMs = performance.now();
+        eduState.lastTourStopIdx = -1;
+        dom.eduTourBtn.textContent = "Stop Tour";
+        dom.eduTourBtn.classList.add("running");
+        dom.eduTourBar.hidden = false;
+        if (!dom.eduLabPanel.classList.contains("open")) {
+          toggleEduLab(true);
+        }
+      }
+
+      function updateGuidedTour() {
+        if (!eduState.tourActive) return;
+        const elapsed = (performance.now() - eduState.tourStartMs) / 1000;
+        const total = 25.0;
+        if (elapsed >= total) {
+          dom.eduTourFill.style.width = "100%";
+          dom.eduTourTimer.textContent = "25.0s / 25.0s";
+          stopGuidedTour(true);
+          return;
+        }
+        const pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+        dom.eduTourFill.style.width = `${pct.toFixed(1)}%`;
+        dom.eduTourTimer.textContent = `${elapsed.toFixed(1)}s / 25.0s`;
+
+        const stopIdx = EDU_TOUR_STOPS.findIndex((s) => elapsed >= s.startSec && elapsed < s.endSec);
+        if (stopIdx >= 0 && stopIdx !== eduState.lastTourStopIdx) {
+          eduState.lastTourStopIdx = stopIdx;
+          const stop = EDU_TOUR_STOPS[stopIdx];
+          dom.eduTourStopTitle.textContent = stop.title;
+          dom.eduTourCaption.textContent = stop.caption;
+          stop.apply();
+        }
+      }
+
+      function updateEduLabLive(hyd, force = false) {
+        lastHydSnapshot = hyd;
+        updateGuidedTour();
+        if (!dom.eduLabPanel.classList.contains("open")) return;
+        const nowMs = performance.now();
+        if (!force && nowMs - eduState.lastRenderMs < 160) return;
+        eduState.lastRenderMs = nowMs;
+
+        const realMode = Boolean(hyd.realMode);
+        dom.eduStageBtn.disabled = realMode;
+        dom.eduRealPlcNote.hidden = !realMode;
+
+        const mod = EDU_MODULES[eduState.activeIndex];
+        const metrics = mod.metrics(hyd);
+        metrics.forEach((m, i) => {
+          const slot = eduState.metricValEls[i];
+          if (!slot) return;
+          slot.kEl.textContent = m.k;
+          slot.vEl.textContent = m.v;
+        });
+
+        let allPassed = true;
+        mod.steps.forEach((step, i) => {
+          const passed = Boolean(step.check(hyd));
+          if (!passed) allPassed = false;
+          const el = eduState.stepEls[i];
+          if (el) {
+            el.row.classList.toggle("passed", passed);
+            el.mark.textContent = passed ? "✓" : "○";
+          }
+        });
+
+        if (allPassed && !eduState.completedIds.has(mod.id)) {
+          eduState.completedIds.add(mod.id);
+          buildEduTabs();
+          dom.eduProgressText.textContent = `${eduState.completedIds.size} / ${EDU_MODULES.length} labs verified · Live Digital Twin Exercises`;
+        }
+      }
+
+      function toggleEduLab(forceOpen) {
+        const next = typeof forceOpen === "boolean" ? forceOpen : !dom.eduLabPanel.classList.contains("open");
+        dom.eduLabPanel.classList.toggle("open", next);
+        dom.eduLabBtn.classList.toggle("active", next);
+        dom.eduLabBtn.setAttribute("aria-pressed", String(next));
+        if (!next && eduState.tourActive) {
+          stopGuidedTour(false);
+        }
+        if (next && lastHydSnapshot) {
+          updateEduLabLive(lastHydSnapshot, true);
+        }
+      }
+
+      renderEduModuleStatic();
+      dom.eduLabBtn.addEventListener("click", () => toggleEduLab());
+      dom.closeEduLabBtn.addEventListener("click", () => toggleEduLab(false));
+      dom.eduTourBtn.addEventListener("click", () => startGuidedTour());
+      dom.eduStageBtn.addEventListener("click", () => {
+        if (eduState.tourActive) stopGuidedTour(false);
+        EDU_MODULES[eduState.activeIndex].stage();
+      });
+      dom.eduFocusBtn.addEventListener("click", () => {
+        if (eduState.tourActive) stopGuidedTour(false);
+        EDU_MODULES[eduState.activeIndex].focus();
+      });
+      dom.eduNextBtn.addEventListener("click", () => {
+        selectEduModule(eduState.activeIndex + 1);
+      });
 
       dom.filterTabs.forEach((tab) => {
         tab.addEventListener("click", () => {
@@ -11159,6 +12316,9 @@
         const vl = hyd.valvesList;
         const sen = hyd.sensors;
         const badHw = hyd.realMode && !hyd.hwConnected;
+        const animActive = hyd.animEnabled !== false;
+        const inletAnimOn = animActive && (!hyd.realMode || plcState.DB1_Anim.WaterInletAnimState !== false);
+        const outletAnimOn = animActive && (!hyd.realMode || plcState.DB1_Anim.WaterOutletAnimState !== false);
         const flowPhase = sim.flowPhase;
 
         const drawPipe = (pts, active, dashed = false, width = 7) => {
@@ -11337,7 +12497,7 @@
         };
 
         // 1. Rear Pump Discharge Pipe (drawn BEFORE tank so tank cleanly sits in front)
-        const pumpFlowActive = sim.curOutlet > 0.5 || sim.curRecirc > 0.5;
+        const pumpFlowActive = outletAnimOn && (sim.curOutlet > 0.5 || sim.curRecirc > 0.5);
         drawPipe(
           [
             [190, 382],
@@ -11353,7 +12513,7 @@
         drawChevrons(580, 275, 632, 275, 2, pumpFlowActive ? Math.max(0.2, hyd.outletVelMs) : 0);
 
         // 2. Upper Inlet Header (PIPE-IN-101)
-        const inletActive = sim.curInlet > 0.5;
+        const inletActive = inletAnimOn && sim.curInlet > 0.5;
         drawPipe(
           [
             [52, 96],
@@ -11434,7 +12594,7 @@
           ctx.fillRect(tx + 3, waterTopY, tw - 6, waterH + 6);
 
           // Dynamic wave surface line
-          const amp = inletActive ? 2.6 : 1.0;
+          const amp = animActive ? (inletActive ? 2.6 : 1.0) : 0;
           ctx.strokeStyle = "#bae6fd";
           ctx.lineWidth = 2.2;
           ctx.beginPath();
@@ -11553,7 +12713,7 @@
         });
 
         // 4. Pump Suction Line (Tank -> HV-101 -> P-101)
-        const suctionActive = hyd.hasPrime && (hyd.speedRatio > 0.02 || sim.curOutlet > 0.5);
+        const suctionActive = animActive && hyd.hasPrime && (hyd.speedRatio > 0.02 || (outletAnimOn && sim.curOutlet > 0.5));
         drawPipe(
           [
             [tx, 412],
@@ -11642,7 +12802,7 @@
         registerHit(72, 384, 152, 162, { type: "togglePump" });
 
         // 6. Outlet Header (PIPE-OUT-101) & Recirculation Loop
-        const outletActive = sim.curOutlet > 0.5;
+        const outletActive = outletAnimOn && sim.curOutlet > 0.5;
         drawPipe(
           [
             [635, 275],
@@ -11659,7 +12819,7 @@
         ctx.textAlign = "right";
         ctx.fillText("OUTLET", 974, 256);
 
-        const recircActive = sim.curRecirc > 0.4;
+        const recircActive = animActive && sim.curRecirc > 0.4;
         drawPipe(
           [
             [795, 275],
@@ -11674,7 +12834,7 @@
         drawChevrons(790, 412, tx + tw + 6, 412, 3, recircActive ? hyd.recircVelMs : 0);
 
         // 7. Bottom Drain DV-101 & Floor Trench
-        const drainActive = sim.curDrainFlow > 0.5;
+        const drainActive = animActive && sim.curDrainFlow > 0.5;
         drawPipe(
           [
             [520, ty + th],
@@ -11762,7 +12922,7 @@
         ctx.font = '500 10px "JetBrains Mono", monospace';
         ctx.fillStyle = "#64748b";
         ctx.textAlign = "left";
-        ctx.fillText("Click any transmitter to inspect 4-20 mA trace · Click pump or valves to command TIA DB1", 28, LOG_H - 22);
+        ctx.fillText("Read-Only Monitor · Click any transmitter to inspect telemetry · Process control executes in TIA Portal", 28, LOG_H - 22);
 
         ctx.restore();
       }
@@ -11780,12 +12940,14 @@
               syncUiControls();
             } else if (act.type === "togglePump") {
               if (plcGatewayClient.isRealPlcMode()) {
-                setTiaTag(plcState.DB1_Pump.Running ? "DB1_Cmd.PumpStop" : "DB1_Cmd.PumpStart", true);
+                dom.tiaFootStatus.textContent = "Read-Only Monitor: Pump P-101 start/stop is controlled in Siemens TIA Portal.";
               } else {
                 setTiaTag("DB1_Pump.Running", !Boolean(plcState.DB1_Pump.Running));
               }
             } else if (act.type === "toggleValve") {
-              if (act.tag === "DB1_Valve.InletOpening_pct") {
+              if (plcGatewayClient.isRealPlcMode()) {
+                dom.tiaFootStatus.textContent = `Read-Only Monitor: ${act.tag} is controlled in Siemens TIA Portal.`;
+              } else if (act.tag === "DB1_Valve.InletOpening_pct") {
                 const cur = Number(plcState.DB1_Valve.InletOpening_pct) || 0;
                 setTiaTag("DB1_Valve.InletOpening_pct", cur > 5 ? 0 : 60);
               } else if (act.tag === "DB1_Valve.RecircOpening_pct") {
@@ -12125,7 +13287,15 @@
         const rawLevelM = readNumTag("DB1_Tank.WaterLevel_m");
         const hasLevel = rawLevelM !== null && hasMaxM;
         const levelM = hasLevel ? Math.max(0, Math.min(maxM, rawLevelM)) : null;
-        const levelPct = hasLevel ? Math.max(0, Math.min(100, (levelM / maxM) * 100)) : null;
+        const animFillPct = readNumTag("DB1_Anim.TankFilling_pct");
+        const tankPctTag = readNumTag("DB1_Tank.WaterLevel_pct");
+        const levelPct = hasLevel
+          ? Math.max(0, Math.min(100, (levelM / maxM) * 100))
+          : animFillPct !== null
+            ? Math.max(0, Math.min(100, animFillPct))
+            : tankPctTag !== null
+              ? Math.max(0, Math.min(100, tankPctTag))
+              : null;
 
         const rawCapL = readNumTag("DB1_Tank.MaxCapacity_L");
         const hasCapL = rawCapL !== null && rawCapL > 0;
@@ -12156,8 +13326,8 @@
         const effPct = readNumTag("DB1_Pump.Efficiency_pct");
         const shaftPowerKw = readNumTag("DB1_Pump.Power_kW");
         const headM = readNumTag("DB1_Pump.Head_m");
-        const inletTotalL = readNumTag("DB1_Flow.TotalInlet_L");
-        const outletTotalL = readNumTag("DB1_Flow.TotalOutlet_L");
+        const inletTotalL = readNumTag("DB1_Sensors.FT101_Total_L");
+        const outletTotalL = readNumTag("DB1_Sensors.FT102_Total_L");
 
         const missingCoreTags = [];
         if (hwConnected) {
@@ -12172,16 +13342,25 @@
           if (!hasRatedRpm) missingCoreTags.push("DB1_Pump.RatedSpeed_rpm");
         }
 
+        const ctrlStopped = plcState.DB1_Ctrl.SystemStopped === true;
+        const ctrlFault = plcState.DB1_Ctrl.SystemFault === true;
+        const ctrlRunning = plcState.DB1_Ctrl.SystemRunning === true;
         const operatingState = !hwConnected
           ? "FAULT"
-          : plcState.DB1_Alarms.DryRun || plcState.DB1_Alarms.OverPressure || plcState.DB1_System.EmergencyStop
+          : ctrlFault || plcState.DB1_Alarms.DryRun || plcState.DB1_Alarms.OverPressure || plcState.DB1_System.EmergencyStop
             ? "FAULT"
-            : plcState.DB1_Pump.Running && hasSpeedRpm && speedRpm > 20
-              ? "RUNNING"
-              : hasSpeedRpm && speedRpm > 20
-                ? "STOPPING"
-                : "OFF";
+            : ctrlStopped
+              ? "OFF"
+              : (ctrlRunning || plcState.DB1_Pump.Running || plcState.DB1_Anim.PumpStatus === "RUNNING") && hasSpeedRpm && speedRpm > 20
+                ? "RUNNING"
+                : hasSpeedRpm && speedRpm > 20
+                  ? "STOPPING"
+                  : "OFF";
         plcState.DB1_Pump.State = operatingState;
+        const animEnabled =
+          hwConnected &&
+          plcState.DB1_Anim.AnimationEnable !== false &&
+          !ctrlStopped;
 
         const mkValve = (pct, fault = false) => {
           const valid = typeof pct === "number" && Number.isFinite(pct);
@@ -12265,6 +13444,7 @@
         return {
           realMode: true,
           hwConnected,
+          animEnabled,
           commState: snap.commState,
           gatewayCfg: snap.config,
           gatewayDiag: snap.diagnostics,
@@ -12359,22 +13539,33 @@
         } = hyd;
 
         const is3d = sim.viewMode === "3D";
-        const pctInt = Math.round(levelPct);
+        const pctInt = levelPct !== null ? Math.round(levelPct) : null;
+        const animEnabled =
+          !hyd.realMode ||
+          (hyd.hwConnected &&
+            plcState.DB1_Anim.AnimationEnable !== false &&
+            plcState.DB1_Ctrl.SystemStopped !== true);
+        const inletAnimOn = animEnabled && (!hyd.realMode || plcState.DB1_Anim.WaterInletAnimState !== false);
+        const outletAnimOn = animEnabled && (!hyd.realMode || plcState.DB1_Anim.WaterOutletAnimState !== false);
 
-        sim.shaftAngle += dt * 18.0 * speedRatio;
-        sim.flowPhase += dt * 1.1;
+        if (animEnabled) {
+          sim.animTime += dt;
+          sim.shaftAngle += dt * 18.0 * speedRatio;
+          sim.flowPhase += dt * 1.1;
+        }
+        const animT = sim.animTime;
 
         if (is3d) {
           // --- Fixed Assembly Dynamic Motion (Drive Shaft, Flexible Coupling, Impeller, Cooling Fan & Vibration) ---
-          const isSpinning = speedRatio > 0.005;
+          const isSpinning = animEnabled && speedRatio > 0.005;
           const vibAmp =
             operatingState === "FAULT"
               ? 0.0042 * Math.max(0.2, speedRatio)
               : operatingState === "STARTING" || operatingState === "STOPPING"
                 ? 0.0040 * speedRatio
                 : 0.0024 * speedRatio * speedRatio;
-          const vibY = isSpinning ? Math.sin(elapsedSec * (28 + 34 * speedRatio)) * vibAmp : 0;
-          const vibZ = isSpinning ? Math.cos(elapsedSec * (22 + 29 * speedRatio)) * vibAmp * 0.6 : 0;
+          const vibY = isSpinning ? Math.sin(animT * (28 + 34 * speedRatio)) * vibAmp : 0;
+          const vibZ = isSpinning ? Math.cos(animT * (22 + 29 * speedRatio)) * vibAmp * 0.6 : 0;
           pumpGroup.position.set(0, vibY, vibZ);
           pumpShaftGroup.rotation.x = sim.shaftAngle;
 
@@ -12400,7 +13591,7 @@
 
         drainLeverGroup.rotation.y = valvesList.dv101.openingFrac * (Math.PI * 0.5);
         drainLedMat.color.setHex(valveStateColorHex(valvesList.dv101));
-        drainStreamMesh.visible = sim.curDrainFlow > 0.5;
+        drainStreamMesh.visible = animEnabled && sim.curDrainFlow > 0.5;
         if (drainStreamMesh.visible) {
           const drainNorm = Math.min(1.2, sim.curDrainFlow / 45);
           drainStreamMesh.scale.set(0.6 + 0.4 * drainNorm, 1, 0.6 + 0.4 * drainNorm);
@@ -12484,13 +13675,13 @@
         tankGlowLight.intensity = hasWater ? 3.2 + levelFracCur * 2.8 : 0.6;
 
         // Water Surface Ripple Vertices (Inlet concentric ripples + Outlet suction dimple + Wall capillary meniscus)
-        const inletNorm = Math.min(1.3, sim.curInlet / 120);
-        const outletNorm = Math.min(1.3, sim.curOutlet / 110);
-        const drainNorm = Math.min(1.2, sim.curDrainFlow / 45);
+        const inletNorm = inletAnimOn ? Math.min(1.3, sim.curInlet / 120) : 0;
+        const outletNorm = outletAnimOn ? Math.min(1.3, sim.curOutlet / 110) : 0;
+        const drainNorm = animEnabled ? Math.min(1.2, sim.curDrainFlow / 45) : 0;
         const sPos = waterSurface.geometry.attributes.position;
-        const pourAmp = (inletNorm > 0.02 ? 0.006 + inletNorm * 0.024 : 0.002) + (netLmin > 1 ? 0.004 : 0);
-        const drawDepth = (outletNorm * 0.022 + drainNorm * 0.012) * Math.min(1.6, 0.55 / Math.max(0.25, levelFracCur + 0.2));
-        const swirlPhase = elapsedSec * (2.6 + outletNorm * 4.5);
+        const pourAmp = animEnabled ? (inletNorm > 0.02 ? 0.006 + inletNorm * 0.024 : 0.002) + (netLmin > 1 ? 0.004 : 0) : 0;
+        const drawDepth = animEnabled ? (outletNorm * 0.022 + drainNorm * 0.012) * Math.min(1.6, 0.55 / Math.max(0.25, levelFracCur + 0.2)) : 0;
+        const swirlPhase = animT * (2.6 + outletNorm * 4.5);
 
         for (let i = 0; i < sPos.count; i++) {
           const bx = surfKeep[i].x;
@@ -12499,10 +13690,12 @@
           const distInlet = Math.hypot(bx, bz - 0.08);
           const distOutlet = Math.hypot(bx + 0.92, bz - 0.14);
 
-          const inletRipple =
-            Math.sin(distInlet * 8.4 - elapsedSec * (3.5 + inletNorm * 3.8)) * pourAmp * Math.exp(-distInlet * 0.85);
-          const ambientWave =
-            Math.cos(bx * 3.8 + elapsedSec * 2.2) * (0.003 + 0.004 * Math.max(inletNorm, speedRatio * 0.4));
+          const inletRipple = animEnabled
+            ? Math.sin(distInlet * 8.4 - animT * (3.5 + inletNorm * 3.8)) * pourAmp * Math.exp(-distInlet * 0.85)
+            : 0;
+          const ambientWave = animEnabled
+            ? Math.cos(bx * 3.8 + animT * 2.2) * (0.003 + 0.004 * Math.max(inletNorm, speedRatio * 0.4))
+            : 0;
           const outletSink =
             drawDepth > 0.001
               ? -drawDepth * Math.exp(-distOutlet * 2.6) * (0.85 + 0.15 * Math.sin(swirlPhase + Math.atan2(bz - 0.14, bx + 0.92) * 2))
@@ -12514,27 +13707,29 @@
         waterSurface.geometry.computeVertexNormals();
 
         // Separate Visual 1: Inlet Plunging Water Jet & Impact Splash Rings
-        pourMesh.visible = inletNorm > 0.03 && waterTopY < POUR_TOP_Y - 0.05;
-        splashRing.visible = inletNorm > 0.03 && hasWater;
-        splashRingOuter.visible = inletNorm > 0.12 && hasWater;
+        pourMesh.visible = inletAnimOn && inletNorm > 0.03 && waterTopY < POUR_TOP_Y - 0.05;
+        splashRing.visible = inletAnimOn && inletNorm > 0.03 && hasWater;
+        splashRingOuter.visible = inletAnimOn && inletNorm > 0.12 && hasWater;
         if (pourMesh.visible) {
           const pourSpanRatio = Math.max(0.06, (POUR_TOP_Y - waterTopY) / (POUR_TOP_Y - POUR_BASE_Y));
           pourMesh.scale.set(0.45 + 0.52 * inletNorm, pourSpanRatio, 0.45 + 0.52 * inletNorm);
           pourMesh.position.y = POUR_TOP_Y * (1 - pourSpanRatio);
-          pourTex.offset.y -= dt * (1.2 + inletVelMs * 1.65);
+          if (animEnabled) {
+            pourTex.offset.y -= dt * (1.2 + inletVelMs * 1.65);
+          }
           matPourStream.opacity = Math.min(0.9, 0.28 + inletNorm * 0.56);
         }
         if (splashRing.visible) {
           splashRing.position.y = waterTopY + 0.015;
-          const spPulse = 0.85 + Math.sin(elapsedSec * (6.5 + inletNorm * 4)) * 0.18;
+          const spPulse = 0.85 + Math.sin(animT * (6.5 + inletNorm * 4)) * 0.18;
           splashRing.scale.setScalar(spPulse * Math.max(0.45, inletNorm));
           splashRingOuter.position.y = waterTopY + 0.012;
-          const spOutPulse = 0.85 + ((elapsedSec * (0.9 + inletNorm * 0.8)) % 1) * 0.65;
+          const spOutPulse = 0.85 + ((animT * (0.9 + inletNorm * 0.8)) % 1) * 0.65;
           splashRingOuter.scale.setScalar(spOutPulse * Math.max(0.55, inletNorm));
         }
 
         // Separate Visual 2: Outlet Suction Draw Vortex Ring (above pump suction side)
-        outletVortexRing.visible = (outletNorm > 0.05 || drainNorm > 0.08) && hasWater;
+        outletVortexRing.visible = outletAnimOn && (outletNorm > 0.05 || drainNorm > 0.08) && hasWater;
         if (outletVortexRing.visible) {
           outletVortexRing.position.set(
             drainNorm > outletNorm ? 0.62 : -0.92,
@@ -12542,20 +13737,20 @@
             drainNorm > outletNorm ? 0.96 : 0.14
           );
           outletVortexRing.rotation.z = -swirlPhase;
-          const vScale = Math.max(0.4, Math.max(outletNorm, drainNorm) * (0.85 + 0.15 * Math.sin(elapsedSec * 6.0)));
+          const vScale = Math.max(0.4, Math.max(outletNorm, drainNorm) * (0.85 + 0.15 * Math.sin(animT * 6.0)));
           outletVortexRing.scale.setScalar(vScale);
         }
 
         // Separate Visual 3: Localized Inlet Aeration Bubbles (plunging & rising near top inlet jet)
-        inletBubbleInst.visible = inletNorm > 0.03 && waterH > 0.08;
+        inletBubbleInst.visible = inletAnimOn && inletNorm > 0.03 && waterH > 0.08;
         if (inletBubbleInst.visible) {
           const plungeDepth = Math.min(waterH - 0.05, 0.35 + inletNorm * 0.85);
           for (let i = 0; i < INLET_BUBBLE_COUNT; i++) {
             const s = inletBubbleSeeds[i];
-            const prog = (s.phase + elapsedSec * s.speed * (0.5 + inletNorm * 0.7)) % 1;
+            const prog = (s.phase + animT * s.speed * (0.5 + inletNorm * 0.7)) % 1;
             const by = waterTopY - plungeDepth * s.depthFrac * (1 - prog) - 0.025;
             const radialExpand = 0.65 + prog * (0.7 + inletNorm * 0.45);
-            const wob = Math.sin(elapsedSec * 3.4 + i) * 0.028;
+            const wob = Math.sin(animT * 3.4 + i) * 0.028;
             _pos.set(s.dx * radialExpand + wob, Math.max(LEVEL_ZERO_Y + 0.03, by), s.dz);
             _quat.identity();
             const sc = s.scale * Math.min(1.2, 0.6 + inletNorm * 0.5) * (by > waterTopY - 0.02 ? 0.001 : 1);
@@ -12568,16 +13763,18 @@
 
         // Separate Visual 4: Bulk Circulation Micro-Bubbles (driven by pump/recirculation & fill/drain)
         const circulationDrive = Math.max(0.06, speedRatio * (hyd.hasPrime ? 1.0 : 0.25) + inletNorm * 0.35);
-        sim.bubblePhase += dt * (0.14 + 0.55 * circulationDrive);
-        bubbleInst.visible = waterH > 0.06;
+        if (animEnabled) {
+          sim.bubblePhase += dt * (0.14 + 0.55 * circulationDrive);
+        }
+        bubbleInst.visible = animEnabled && waterH > 0.06;
         if (bubbleInst.visible) {
           const bSpan = Math.max(0.06, waterH - 0.08);
           for (let i = 0; i < BUBBLE_COUNT; i++) {
             const s = bubbleSeeds[i];
             const prog = (s.phase + sim.bubblePhase * s.speed) % 1;
             const by = LEVEL_ZERO_Y + 0.04 + prog * bSpan;
-            const wob = Math.sin(elapsedSec * s.wobbleFreq + i) * 0.03;
-            _pos.set(s.baseX + wob, by, s.baseZ + Math.cos(elapsedSec * s.wobbleFreq + i) * 0.025);
+            const wob = Math.sin(animT * s.wobbleFreq + i) * 0.03;
+            _pos.set(s.baseX + wob, by, s.baseZ + Math.cos(animT * s.wobbleFreq + i) * 0.025);
             _quat.identity();
             const sc = s.scale * (by > waterTopY - 0.03 ? 0.001 : 1);
             _scale.setScalar(sc);
@@ -12588,12 +13785,12 @@
         }
 
         // Separate Visual 5: Outlet / Suction Flow Streamlines drawn toward Pump Suction (-1.34, 0.88, 0.15)
-        suctionStreamInst.visible = outletNorm > 0.04 && waterH > 0.08;
+        suctionStreamInst.visible = outletAnimOn && outletNorm > 0.04 && waterH > 0.08;
         if (suctionStreamInst.visible) {
           const drawVel = 0.45 + outletVelMs * 1.15;
           for (let i = 0; i < SUCTION_TRACER_COUNT; i++) {
             const s = suctionSeeds[i];
-            const prog = (s.phase + elapsedSec * s.speed * drawVel) % 1;
+            const prog = (s.phase + animT * s.speed * drawVel) % 1;
             const ease = prog * prog;
             const tx = THREE.MathUtils.lerp(s.startX, -1.34, ease);
             const targetY = Math.min(waterTopY - 0.04, 0.88);
@@ -12610,11 +13807,11 @@
           suctionStreamInst.instanceMatrix.needsUpdate = true;
         }
 
-        // Animated Pipe Flow Chevrons (strictly driven by HydraulicEngine network flow rates)
-        const inletSpeed = sim.curInlet / 120;
-        const outletSpeed = sim.curOutlet / 110;
-        const recircSpeed = sim.curRecirc / 25;
-        const recircFlowing = sim.curRecirc > 0.4;
+        // Animated Pipe Flow Chevrons (strictly driven by PLC flow rates & animation enable)
+        const inletSpeed = inletAnimOn ? sim.curInlet / 120 : 0;
+        const outletSpeed = outletAnimOn ? sim.curOutlet / 110 : 0;
+        const recircSpeed = animEnabled ? sim.curRecirc / 25 : 0;
+        const recircFlowing = animEnabled && sim.curRecirc > 0.4;
         let idx = 0;
 
         for (let i = 0; i < CHEVRON_INLET; i++) {
@@ -12696,7 +13893,7 @@
         }
         controls.update();
         } else {
-          drawPidSchematic(hyd, dt, elapsedSec);
+          drawPidSchematic(hyd, dt, animT);
         }
 
         // --- Synchronize All HUD Cards & Left Control Inputs (SCADA displays from Instrument Chain) ---
@@ -13196,6 +14393,102 @@
         dom.clockTime.textContent = `${hh}:${mm}:${ss}`;
         dom.clockDate.textContent = `${dd}/${mo}/${yyyy}`;
 
+        // Populate Category C (Statistics) & Category D/F (Alarms & PLC Diagnostics) from DB1 read-only tags
+        const fmtDur = (secVal) => {
+          if (typeof secVal !== "number" || !Number.isFinite(secVal)) return "—";
+          const sTotal = Math.max(0, Math.floor(secVal));
+          const h = Math.floor(sTotal / 3600);
+          const m = Math.floor((sTotal % 3600) / 60);
+          const s = sTotal % 60;
+          return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+        };
+        const numVal = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+        if (badHw) {
+          if (dom.statsProcessStateHint) dom.statsProcessStateHint.textContent = `OFFLINE · ${commState}`;
+          if (dom.statRuntimeVal) dom.statRuntimeVal.textContent = "BAD · OFFLINE";
+          if (dom.statCyclesVal) dom.statCyclesVal.textContent = "BAD · —";
+          if (dom.statTotalsVal) dom.statTotalsVal.textContent = "BAD · —";
+          if (dom.statRatesVal) dom.statRatesVal.textContent = "BAD · —";
+          if (dom.statMinMaxVal) dom.statMinMaxVal.textContent = "BAD · —";
+          if (dom.statCommDiagVal) dom.statCommDiagVal.textContent = `HB — · ${commState}`;
+
+          if (dom.plcAlarmCodeHint) dom.plcAlarmCodeHint.textContent = "COMM BAD";
+          if (dom.plcAlarmDescVal) {
+            dom.plcAlarmDescVal.textContent = gwDiag.lastErrorMessage
+              ? `PLC ${commState}: ${gwDiag.lastErrorMessage}`
+              : `PLC ${commState} · Quality BAD (No live DB1 telemetry)`;
+          }
+          if (dom.plcCommDiagSummaryVal) {
+            dom.plcCommDiagSummaryVal.textContent = `PLC Mode: OFFLINE · Comm: ${commState}`;
+          }
+          if (dom.plcLastValidVal) {
+            dom.plcLastValidVal.textContent = gwDiag.lastValidProcessUpdate
+              ? `Last valid: ${new Date(gwDiag.lastValidProcessUpdate).toLocaleTimeString()}`
+              : "Last valid: —";
+          }
+        } else {
+          const procStr = plcState.DB1_Anim.ProcessState || operatingState || "UNKNOWN";
+          const totRun = numVal(plcState.DB1_Stats.TotalOperatingTime_s);
+          const curRun = numVal(plcState.DB1_Stats.CurrentOperatingTime_s);
+          const startCyc = numVal(plcState.DB1_Stats.TotalStartCycles);
+          const stopCyc = numVal(plcState.DB1_Stats.TotalStopCycles);
+          const totFill = numVal(plcState.DB1_Stats.TotalWaterFilled_L);
+          const totDisch = numVal(plcState.DB1_Stats.TotalWaterDischarged_L);
+          const fillRate = numVal(plcState.DB1_Stats.CurrentFillingRate_Lmin);
+          const emptyRate = numVal(plcState.DB1_Stats.CurrentEmptyingRate_Lmin);
+          const minLvl = numVal(plcState.DB1_Stats.MinRecordedLevel_pct);
+          const maxLvl = numVal(plcState.DB1_Stats.MaxRecordedLevel_pct);
+          const hbVal = numVal(plcState.DB1_Comm.Heartbeat);
+          const scanMs = numVal(plcState.DB1_Comm.ScanCycle_ms);
+
+          if (dom.statsProcessStateHint) dom.statsProcessStateHint.textContent = `STATE: ${procStr}`;
+          if (dom.statRuntimeVal) dom.statRuntimeVal.textContent = `${fmtDur(totRun)} / ${fmtDur(curRun)}`;
+          if (dom.statCyclesVal) dom.statCyclesVal.textContent = `${startCyc ?? "—"} / ${stopCyc ?? "—"}`;
+          if (dom.statTotalsVal) {
+            dom.statTotalsVal.textContent = `${totFill !== null ? Math.round(totFill).toLocaleString("en-US") : "—"} / ${totDisch !== null ? Math.round(totDisch).toLocaleString("en-US") : "—"} L`;
+          }
+          if (dom.statRatesVal) {
+            dom.statRatesVal.textContent = `+${fillRate !== null ? Math.round(fillRate) : "—"} / -${emptyRate !== null ? Math.round(emptyRate) : "—"} L/m`;
+          }
+          if (dom.statMinMaxVal) {
+            dom.statMinMaxVal.textContent = `${minLvl !== null ? minLvl.toFixed(1) : "—"} / ${maxLvl !== null ? maxLvl.toFixed(1) : "—"} %`;
+          }
+          if (dom.statCommDiagVal) {
+            dom.statCommDiagVal.textContent = `HB ${hbVal ?? "—"} · ${scanMs !== null ? scanMs.toFixed(1) : "—"} ms`;
+          }
+
+          const alarmCode = numVal(plcState.DB1_Alarms.AlarmCode);
+          const activeAlm = plcState.DB1_Alarms.ActiveAlarm === true;
+          const alarmDesc = plcState.DB1_Alarms.AlarmDescription;
+          const alarmTs = plcState.DB1_Alarms.AlarmTimestamp;
+          const diagCode = numVal(plcState.DB1_Diag.CommDiagCode);
+          const plcOpMode = plcState.DB1_Comm.PlcOperatingMode || "RUN";
+          const plcCommSt = plcState.DB1_Comm.CommStatus || commState;
+          const lastValidTagStr = typeof plcState.DB1_Comm.LastValidUpdate === "string" && plcState.DB1_Comm.LastValidUpdate !== "—"
+            ? plcState.DB1_Comm.LastValidUpdate
+            : null;
+
+          if (dom.plcAlarmCodeHint) {
+            dom.plcAlarmCodeHint.textContent = activeAlm ? `ALM #${alarmCode ?? 0}` : `CODE ${alarmCode ?? 0}`;
+          }
+          if (dom.plcAlarmDescVal) {
+            const baseDesc = alarmDesc || (activeAlm ? "PLC Alarm Active" : "No active PLC alarm");
+            dom.plcAlarmDescVal.textContent = alarmTs ? `${baseDesc} (${alarmTs})` : baseDesc;
+          }
+          if (dom.plcCommDiagSummaryVal) {
+            dom.plcCommDiagSummaryVal.textContent = `PLC ${plcOpMode} · ${plcCommSt} · Diag #${diagCode ?? 0}`;
+          }
+          if (dom.plcLastValidVal) {
+            const tsText =
+              lastValidTagStr ||
+              (gwDiag.lastValidProcessUpdate
+                ? new Date(gwDiag.lastValidProcessUpdate).toLocaleTimeString()
+                : "LIVE");
+            dom.plcLastValidVal.textContent = `Last valid: ${tsText}`;
+          }
+        }
+
         // Stream Simulation telemetry & ISA-18.2 alarm state to persisted server historian over Socket.IO
         if (!realMode) {
           const activeSpecs = historianClient.evaluateSimulationAlarms(hyd);
@@ -13227,6 +14520,7 @@
         if (dom.tiaDrawer.classList.contains("open")) {
           updateTiaTableValues();
         }
+        updateEduLabLive(hyd);
       }
 
       function tick(now) {
@@ -13267,7 +14561,9 @@
         tick(lastTime);
       });
 
-      recomputeDerivedTankTags();
+      if (!plcGatewayClient.isRealPlcMode()) {
+        recomputeDerivedTankTags();
+      }
       buildTiaTable();
       syncUiControls();
       plcGatewayClient.renderPlcModal();

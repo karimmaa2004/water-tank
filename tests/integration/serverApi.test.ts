@@ -9,7 +9,7 @@ import { createPlcScadaApp } from "../../server.ts";
 import { HistorianStore } from "../../server/historianStore.ts";
 import { PlcGatewayManager } from "../../server/plcGateway.ts";
 
-describe("Express SCADA & Socket.IO Integration", () => {
+describe("Express SCADA & Socket.IO Integration (PLC-Master Architecture)", () => {
   const cleanups: Array<() => Promise<void>> = [];
 
   afterEach(async () => {
@@ -45,19 +45,22 @@ describe("Express SCADA & Socket.IO Integration", () => {
     return { baseUrl, gateway, historian };
   }
 
-  it("serves PLC status, mapping, auth, mode switching, and write safety guards", async () => {
+  it("serves REAL_PLC/DISCONNECTED startup status, 163-tag mapping, auth, and PLC_MASTER_ONLY write/mode blocks", async () => {
     const { baseUrl } = await startTestServer();
 
     const statusRes = await fetch(`${baseUrl}/api/plc/status`);
     expect(statusRes.status).toBe(200);
     const statusJson = await statusRes.json();
-    expect(statusJson.mode).toBe("SIMULATION");
+    expect(statusJson.mode).toBe("REAL_PLC");
+    expect(statusJson.commState).toBe("DISCONNECTED");
     expect(statusJson.hardwareConnected).toBe(false);
+    expect(statusJson.plcMasterOnly).toBe(true);
 
     const mapRes = await fetch(`${baseUrl}/api/plc/mapping`);
     expect(mapRes.status).toBe(200);
     const mapJson = await mapRes.json();
-    expect(mapJson.tagCount).toBe(121);
+    expect(mapJson.plcMasterOnly).toBe(true);
+    expect(mapJson.tagCount).toBe(163);
 
     // Unauthenticated mode change must return 401
     const unauthRes = await fetch(`${baseUrl}/api/plc/mode`, {
@@ -81,7 +84,20 @@ describe("Express SCADA & Socket.IO Integration", () => {
     const { token } = await authRes.json();
     expect(typeof token).toBe("string");
 
-    // Real PLC without confirmation -> 409
+    // Switching to SIMULATION must be blocked with 403 PLC_MASTER_ONLY
+    const simModeRes = await fetch(`${baseUrl}/api/plc/mode`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ mode: "SIMULATION", confirmed: true }),
+    });
+    expect(simModeRes.status).toBe(403);
+    const simModeJson = await simModeRes.json();
+    expect(simModeJson.code).toBe("PLC_MASTER_ONLY");
+
+    // REAL_PLC without confirmation -> 409
     const noConfRes = await fetch(`${baseUrl}/api/plc/mode`, {
       method: "POST",
       headers: {
@@ -92,7 +108,7 @@ describe("Express SCADA & Socket.IO Integration", () => {
     });
     expect(noConfRes.status).toBe(409);
 
-    // Real PLC with confirmation -> 200
+    // REAL_PLC with confirmation -> 200
     const confRes = await fetch(`${baseUrl}/api/plc/mode`, {
       method: "POST",
       headers: {
@@ -103,7 +119,7 @@ describe("Express SCADA & Socket.IO Integration", () => {
     });
     expect(confRes.status).toBe(200);
 
-    // Read-only EmergencyStop write -> 403
+    // Any PLC write attempt (even StartCmd/PumpStart or EmergencyStop) -> 403 PLC_MASTER_ONLY
     const estopRes = await fetch(`${baseUrl}/api/plc/write`, {
       method: "POST",
       headers: {
@@ -117,10 +133,43 @@ describe("Express SCADA & Socket.IO Integration", () => {
       }),
     });
     expect(estopRes.status).toBe(403);
+
+    const startWriteRes = await fetch(`${baseUrl}/api/plc/write`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        tag: "DB1_Cmd.PumpStart",
+        value: true,
+        confirmed: true,
+      }),
+    });
+    expect(startWriteRes.status).toBe(403);
+    const startWriteJson = await startWriteRes.json();
+    expect(startWriteJson.code).toBe("PLC_MASTER_ONLY");
+
+    // Authorized config update succeeds
+    const cfgRes = await fetch(`${baseUrl}/api/plc/config`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        host: "192.168.101.25",
+        pollIntervalMs: 600,
+      }),
+    });
+    expect(cfgRes.status).toBe(200);
+    const cfgJson = await cfgRes.json();
+    expect(cfgJson.config.host).toBe("192.168.101.25");
+    expect(cfgJson.config.pollIntervalMs).toBe(600);
   });
 
-  it("handles historian telemetry in SIMULATION mode and blocks sim:telemetry in REAL_PLC mode", async () => {
-    const { baseUrl, gateway, historian } = await startTestServer();
+  it("ignores legacy sim:telemetry Socket.IO packets and serves CSV export cleanly", async () => {
+    const { baseUrl, historian } = await startTestServer();
     const client = ioClient(baseUrl, { path: "/socket.io", transports: ["websocket"] });
     cleanups.push(async () => {
       client.disconnect();
@@ -130,6 +179,7 @@ describe("Express SCADA & Socket.IO Integration", () => {
       client.on("connect", () => resolve());
     });
 
+    const countBefore = historian.getTrends().length;
     client.emit("sim:telemetry", {
       levelPct: 71.2,
       levelM: 2.85,
@@ -142,24 +192,24 @@ describe("Express SCADA & Socket.IO Integration", () => {
     });
 
     await new Promise((r) => setTimeout(r, 80));
-    expect(historian.getTrends().length).toBeGreaterThanOrEqual(1);
+    expect(historian.getTrends().length).toBe(countBefore);
+
+    // Record a PLC-originated trend sample and confirm CSV export works
+    historian.recordTrend({
+      levelPct: 62.5,
+      levelM: 2.5,
+      inletLmin: 95,
+      outletLmin: 80,
+      pressureBar: 1.9,
+      tempC: 21.4,
+      mode: "REAL_PLC",
+      quality: "GOOD",
+    });
 
     const csvRes = await fetch(`${baseUrl}/api/historian/export.csv`);
     expect(csvRes.status).toBe(200);
     const csvText = await csvRes.text();
     expect(csvText).toContain("Level_pct");
-
-    await gateway.setMode("REAL_PLC", true);
-    const countBefore = historian.getTrends().length;
-    client.emit("sim:telemetry", {
-      levelPct: 10,
-      levelM: 0.4,
-      inletLmin: 0,
-      outletLmin: 0,
-      pressureBar: 0,
-      tempC: 20,
-    });
-    await new Promise((r) => setTimeout(r, 80));
-    expect(historian.getTrends().length).toBe(countBefore);
+    expect(csvText).toContain("62.5");
   });
 });

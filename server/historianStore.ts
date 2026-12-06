@@ -426,11 +426,16 @@ export function evaluateRealPlcAlarms(snapshot: PlcStatusSnapshot): ActiveAlarmS
   const t = snapshot.tags;
 
   if (snapshot.commState !== "CONNECTED") {
+    const isHbStall =
+      snapshot.diagnostics.lastErrorCode === "HEARTBEAT_STALL" ||
+      snapshot.diagnostics.lastErrorCode === "PLC_STOP";
     alarms.push({
-      code: "PLC_COMM_OFFLINE",
-      title: `PLC Communication ${snapshot.commState}`,
+      code: isHbStall ? "PLC_HEARTBEAT_STALL" : "PLC_COMM_OFFLINE",
+      title: isHbStall
+        ? "PLC Heartbeat Stalled / CPU STOP"
+        : `PLC Communication ${snapshot.commState}`,
       severity: "CRITICAL",
-      tag: "GATEWAY.COMM",
+      tag: isHbStall ? "DB1_Comm.Heartbeat" : "GATEWAY.COMM",
       message:
         snapshot.diagnostics.lastErrorMessage ||
         `Hardware controller is ${snapshot.commState} — process values are Quality: BAD`,
@@ -439,7 +444,9 @@ export function evaluateRealPlcAlarms(snapshot: PlcStatusSnapshot): ActiveAlarmS
   }
 
   const requiredTags = [
+    "DB1_Ctrl.SystemRunning",
     "DB1_Tank.WaterLevel_m",
+    "DB1_Tank.WaterLevel_pct",
     "DB1_Tank.MaxLevel_m",
     "DB1_Tank.MaxCapacity_L",
     "DB1_Flow.Inlet_Lmin",
@@ -447,7 +454,8 @@ export function evaluateRealPlcAlarms(snapshot: PlcStatusSnapshot): ActiveAlarmS
     "DB1_Flow.Pressure_bar",
     "DB1_Flow.Temp_C",
     "DB1_Pump.Speed_rpm",
-    "DB1_Pump.RatedSpeed_rpm",
+    "DB1_Anim.AnimationEnable",
+    "DB1_Comm.Heartbeat",
   ];
   const badCore = requiredTags.filter((name) => {
     const rt = t[name];
@@ -469,7 +477,25 @@ export function evaluateRealPlcAlarms(snapshot: PlcStatusSnapshot): ActiveAlarmS
       title: "Hardwired Emergency Stop Active",
       severity: "CRITICAL",
       tag: "DB1_System.EmergencyStop",
-      message: "Hardwired E-Stop loop tripped — pump & actuators interlocked",
+      message: "Hardwired E-Stop loop tripped in PLC — pump & actuators interlocked",
+    });
+  }
+  if (t["DB1_Alarms.HighHighLevel"]?.value === true) {
+    alarms.push({
+      code: "HIGH_HIGH_LEVEL",
+      title: "Critical High-High Tank Level (HH)",
+      severity: "CRITICAL",
+      tag: "DB1_Alarms.HighHighLevel",
+      message: "PLC triggered Critical High-High tank level interlock (>= 95%)",
+    });
+  }
+  if (t["DB1_Alarms.LowLowLevel"]?.value === true) {
+    alarms.push({
+      code: "LOW_LOW_LEVEL",
+      title: "Critical Low-Low Tank Level (LL)",
+      severity: "CRITICAL",
+      tag: "DB1_Alarms.LowLowLevel",
+      message: "PLC triggered Critical Low-Low tank level interlock (<= 5%)",
     });
   }
   if (t["DB1_Alarms.OverPressure"]?.value === true) {
@@ -508,6 +534,15 @@ export function evaluateRealPlcAlarms(snapshot: PlcStatusSnapshot): ActiveAlarmS
       message: "PLC reported instrumentation transmitter fault",
     });
   }
+  if (t["DB1_Alarms.ProcessFault"]?.value === true || t["DB1_Ctrl.SystemFault"]?.value === true) {
+    alarms.push({
+      code: "PLC_PROCESS_FAULT",
+      title: "PLC Process / System Fault",
+      severity: "HIGH",
+      tag: "DB1_Alarms.ProcessFault",
+      message: String(t["DB1_Alarms.AlarmDescription"]?.value || "Composite process fault latched in TIA Portal PLC"),
+    });
+  }
   if (t["DB1_Alarms.DeadHead"]?.value === true) {
     alarms.push({
       code: "PUMP_DEAD_HEAD",
@@ -522,7 +557,7 @@ export function evaluateRealPlcAlarms(snapshot: PlcStatusSnapshot): ActiveAlarmS
       code: "HIGH_LEVEL",
       title: "Tank High Level Alarm (LSH-101)",
       severity: "MEDIUM",
-      tag: "DB1_Alarms.HighSwitch_LSH",
+      tag: "DB1_Alarms.HighLevel",
       message: "Tank level reached high alarm threshold",
     });
   }
@@ -531,8 +566,21 @@ export function evaluateRealPlcAlarms(snapshot: PlcStatusSnapshot): ActiveAlarmS
       code: "LOW_LEVEL",
       title: "Tank Low Level Alarm (LSL-101)",
       severity: "MEDIUM",
-      tag: "DB1_Alarms.LowSwitch_LSL",
+      tag: "DB1_Alarms.LowLevel",
       message: "Tank level fell below low suction alarm threshold",
+    });
+  }
+
+  const plcActiveAlarm = t["DB1_Alarms.ActiveAlarm"]?.value === true;
+  const plcAlarmCode = Number(t["DB1_Alarms.AlarmCode"]?.value || 0);
+  if (plcActiveAlarm && alarms.length === 0) {
+    const desc = String(t["DB1_Alarms.AlarmDescription"]?.value || "Active PLC alarm").trim();
+    alarms.push({
+      code: plcAlarmCode > 0 ? `PLC_ALM_${plcAlarmCode}` : "PLC_ACTIVE_ALARM",
+      title: plcAlarmCode > 0 ? `PLC Alarm #${plcAlarmCode}` : "Active PLC Alarm",
+      severity: "HIGH",
+      tag: "DB1_Alarms.ActiveAlarm",
+      message: desc || "Alarm active in Siemens TIA Portal PLC",
     });
   }
 

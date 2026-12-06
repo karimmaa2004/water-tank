@@ -290,13 +290,24 @@ export function computeHydraulicsAndMassBalance(
     if (!hasRatedRpm) missingCoreTags.push("DB1_Pump.RatedSpeed_rpm");
   }
 
+  const animEnabled =
+    hwConnected &&
+    plcState.DB1_Anim.AnimationEnable !== false &&
+    plcState.DB1_Ctrl.SystemStopped !== true;
+  const ctrlFault =
+    Boolean(plcState.DB1_Ctrl.SystemFault) ||
+    Boolean(plcState.DB1_Alarms.DryRun) ||
+    Boolean(plcState.DB1_Alarms.OverPressure) ||
+    Boolean(plcState.DB1_System.EmergencyStop);
+
   const operatingState = !hwConnected
     ? "FAULT"
-    : plcState.DB1_Alarms.DryRun ||
-        plcState.DB1_Alarms.OverPressure ||
-        plcState.DB1_System.EmergencyStop
+    : ctrlFault
       ? "FAULT"
-      : plcState.DB1_Pump.Running && hasSpeedRpm && speedRpm !== null && speedRpm > 20
+      : (plcState.DB1_Ctrl.SystemRunning || plcState.DB1_Pump.Running) &&
+          hasSpeedRpm &&
+          speedRpm !== null &&
+          speedRpm > 20
         ? "RUNNING"
         : hasSpeedRpm && speedRpm !== null && speedRpm > 20
           ? "STOPPING"
@@ -344,7 +355,19 @@ export function computeHydraulicsAndMassBalance(
     dv101: mkValve(plcState.DB1_Valve.DrainOpen ? 100 : 0, false),
   };
 
-  sim.curPump = MathUtils.damp(sim.curPump, speedRatio, dampRate, dt);
+  const effSpeedRatio = animEnabled ? speedRatio : 0;
+  const effInlet =
+    animEnabled && plcState.DB1_Anim.WaterInletAnimState !== false && hasInlet && inletLmin !== null
+      ? Math.max(0, inletLmin)
+      : 0;
+  const effOutlet =
+    animEnabled && plcState.DB1_Anim.WaterOutletAnimState !== false && hasOutlet && outletLmin !== null
+      ? Math.max(0, outletLmin)
+      : 0;
+  const effRecirc = animEnabled && recircLmin !== null ? Math.max(0, recircLmin) : 0;
+  const effDrain = animEnabled && drainLmin !== null ? Math.max(0, drainLmin) : 0;
+
+  sim.curPump = animEnabled ? MathUtils.damp(sim.curPump, effSpeedRatio, dampRate, dt) : 0;
   sim.curValve = vl.fcv102.openingFrac;
   sim.curInletValve = vl.fcv101.openingFrac;
   sim.curHv100 = vl.hv100.openingFrac;
@@ -352,30 +375,10 @@ export function computeHydraulicsAndMassBalance(
   sim.curHv102 = vl.hv102.openingFrac;
   sim.curHv103 = vl.hv103.openingFrac;
   sim.curDrain = vl.dv101.openingFrac;
-  sim.curInlet = MathUtils.damp(
-    sim.curInlet,
-    hasInlet && inletLmin !== null ? Math.max(0, inletLmin) : 0,
-    dampRate,
-    dt,
-  );
-  sim.curOutlet = MathUtils.damp(
-    sim.curOutlet,
-    hasOutlet && outletLmin !== null ? Math.max(0, outletLmin) : 0,
-    dampRate,
-    dt,
-  );
-  sim.curRecirc = MathUtils.damp(
-    sim.curRecirc,
-    recircLmin !== null ? Math.max(0, recircLmin) : 0,
-    dampRate,
-    dt,
-  );
-  sim.curDrainFlow = MathUtils.damp(
-    sim.curDrainFlow,
-    drainLmin !== null ? Math.max(0, drainLmin) : 0,
-    dampRate,
-    dt,
-  );
+  sim.curInlet = animEnabled ? MathUtils.damp(sim.curInlet, effInlet, dampRate, dt) : 0;
+  sim.curOutlet = animEnabled ? MathUtils.damp(sim.curOutlet, effOutlet, dampRate, dt) : 0;
+  sim.curRecirc = animEnabled ? MathUtils.damp(sim.curRecirc, effRecirc, dampRate, dt) : 0;
+  sim.curDrainFlow = animEnabled ? MathUtils.damp(sim.curDrainFlow, effDrain, dampRate, dt) : 0;
   sim.curLevelM = hasLevel && levelM !== null ? levelM : 0;
   sim.curTempC = hasTemp ? tempC : null;
 

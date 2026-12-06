@@ -1,6 +1,8 @@
 import { SENSOR_FAULT_MODES, VALVE_CHARACTERISTICS } from "../constants.ts";
 import type {
   DB1PlcState,
+  PlcTagCategory,
+  PlcTagGroup,
   PlcTagSpec,
   TagMetaEntry,
   ValidationResult,
@@ -23,7 +25,40 @@ export function formatTagTimestamp(iso: string | null | undefined): string {
 export const VALVE_CHAR_VALUES = VALVE_CHARACTERISTICS;
 export const SENSOR_FAULT_VALUES = SENSOR_FAULT_MODES;
 
-export const PLC_TAG_SPECS: readonly PlcTagSpec[] = [
+const CATEGORY_B_LEVEL_ALARMS = new Set<string>([
+  "DB1_Alarms.HighLevel",
+  "DB1_Alarms.LowLevel",
+  "DB1_Alarms.HighHighLevel",
+  "DB1_Alarms.LowLowLevel",
+  "DB1_Alarms.HighSwitch_LSH",
+  "DB1_Alarms.LowSwitch_LSL",
+]);
+
+function resolveTagCategory(tag: string, group: PlcTagGroup): PlcTagCategory {
+  if (tag.startsWith("DB1_Ctrl.") || tag.startsWith("DB1_Cmd.")) return "A_SYS_CTRL";
+  if (tag.startsWith("DB1_Stats.")) return "C_STATISTICS";
+  if (tag.startsWith("DB1_Comm.")) return "F_COMM_DIAG";
+  if (tag.startsWith("DB1_Anim.")) return "E_ANIM_VIS";
+  if (tag.startsWith("DB1_Diag.")) return "D_ALARMS_DIAG";
+  if (CATEGORY_B_LEVEL_ALARMS.has(tag)) return "B_TANK_PROC";
+  if (
+    group === "ALARM" ||
+    tag.endsWith("Fault") ||
+    tag === "DB1_Sensors.AnyFault" ||
+    tag === "DB1_Sensors.FaultedTags" ||
+    tag === "DB1_System.EmergencyStop"
+  ) {
+    return "D_ALARMS_DIAG";
+  }
+  if (group === "TANK" || group === "FLOW" || group === "SENS" || group === "THERM") {
+    return "B_TANK_PROC";
+  }
+  return "E_ANIM_VIS";
+}
+
+type RawPlcTagSpec = Omit<PlcTagSpec, "category">;
+
+const RAW_PLC_TAG_SPECS: readonly RawPlcTagSpec[] = [
   // --- TANK INPUTS & CONFIG ---
   {
     tag: "DB1_Tank.WaterLevel_m",
@@ -1714,7 +1749,584 @@ export const PLC_TAG_SPECS: readonly PlcTagSpec[] = [
     description: "3D HMI inspection camera mode (bytes 92..101)",
     defaultValue: "AUTO",
   },
+
+  // --- A. SYSTEM CONTROL (PLC MASTER, bytes 604..619) ---
+  {
+    tag: "DB1_Ctrl.StartCmd",
+    s7Addr: "DB1.DBX604.0",
+    nodes7Addr: "DB1,X604.0",
+    opcuaNodeId: 'ns=3;s="DB1_Ctrl"."StartCmd"',
+    type: "BOOL",
+    direction: "INPUT",
+    unit: "",
+    group: "CMD",
+    writable: false,
+    description: "PLC master start command evaluated in TIA Portal",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Ctrl.StopCmd",
+    s7Addr: "DB1.DBX604.1",
+    nodes7Addr: "DB1,X604.1",
+    opcuaNodeId: 'ns=3;s="DB1_Ctrl"."StopCmd"',
+    type: "BOOL",
+    direction: "INPUT",
+    unit: "",
+    group: "CMD",
+    writable: false,
+    description: "PLC master stop command evaluated in TIA Portal",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Ctrl.ResetCmd",
+    s7Addr: "DB1.DBX604.2",
+    nodes7Addr: "DB1,X604.2",
+    opcuaNodeId: 'ns=3;s="DB1_Ctrl"."ResetCmd"',
+    type: "BOOL",
+    direction: "INPUT",
+    unit: "",
+    group: "CMD",
+    writable: false,
+    description: "PLC master fault/statistics reset command",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Ctrl.SystemEnabled",
+    s7Addr: "DB1.DBX604.3",
+    nodes7Addr: "DB1,X604.3",
+    opcuaNodeId: 'ns=3;s="DB1_Ctrl"."SystemEnabled"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "CMD",
+    writable: false,
+    description: "System interlocks & safety loop satisfied (PLC enabled)",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Ctrl.SystemRunning",
+    s7Addr: "DB1.DBX604.4",
+    nodes7Addr: "DB1,X604.4",
+    opcuaNodeId: 'ns=3;s="DB1_Ctrl"."SystemRunning"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "CMD",
+    writable: false,
+    description: "PLC process actively running state",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Ctrl.SystemStopped",
+    s7Addr: "DB1.DBX604.5",
+    nodes7Addr: "DB1,X604.5",
+    opcuaNodeId: 'ns=3;s="DB1_Ctrl"."SystemStopped"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "CMD",
+    writable: false,
+    description: "PLC process stopped state",
+    defaultValue: true,
+  },
+  {
+    tag: "DB1_Ctrl.SystemReady",
+    s7Addr: "DB1.DBX604.6",
+    nodes7Addr: "DB1,X604.6",
+    opcuaNodeId: 'ns=3;s="DB1_Ctrl"."SystemReady"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "CMD",
+    writable: false,
+    description: "PLC ready to accept START command",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Ctrl.SystemFault",
+    s7Addr: "DB1.DBX604.7",
+    nodes7Addr: "DB1,X604.7",
+    opcuaNodeId: 'ns=3;s="DB1_Ctrl"."SystemFault"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "CMD",
+    writable: false,
+    description: "PLC latched system fault condition",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Ctrl.OperatingMode",
+    s7Addr: "DB1.DBB606",
+    nodes7Addr: "DB1,S606.12",
+    opcuaNodeId: 'ns=3;s="DB1_Ctrl"."OperatingMode"',
+    type: "STRING",
+    stringMaxLen: 12,
+    direction: "OUTPUT",
+    unit: "",
+    group: "CMD",
+    writable: false,
+    allowedValues: ["AUTO", "MANUAL", "STOPPED", "FAULT"],
+    description: "PLC operating mode (AUTO / MANUAL / STOPPED / FAULT, bytes 606..619)",
+    defaultValue: "STOPPED",
+  },
+
+  // --- B. WATER TANK PROCESS ADDITIONS (bytes 620..621) ---
+  {
+    tag: "DB1_Tank.WaterInletStatus",
+    s7Addr: "DB1.DBX620.0",
+    nodes7Addr: "DB1,X620.0",
+    opcuaNodeId: 'ns=3;s="DB1_Tank"."WaterInletStatus"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "TANK",
+    writable: false,
+    description: "Water inlet stream active status from PLC",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Tank.WaterOutletStatus",
+    s7Addr: "DB1.DBX620.1",
+    nodes7Addr: "DB1,X620.1",
+    opcuaNodeId: 'ns=3;s="DB1_Tank"."WaterOutletStatus"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "TANK",
+    writable: false,
+    description: "Water outlet stream active status from PLC",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Tank.FillingStatus",
+    s7Addr: "DB1.DBX620.2",
+    nodes7Addr: "DB1,X620.2",
+    opcuaNodeId: 'ns=3;s="DB1_Tank"."FillingStatus"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "TANK",
+    writable: false,
+    description: "Tank net water level rising (filling active)",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Tank.EmptyingStatus",
+    s7Addr: "DB1.DBX620.3",
+    nodes7Addr: "DB1,X620.3",
+    opcuaNodeId: 'ns=3;s="DB1_Tank"."EmptyingStatus"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "TANK",
+    writable: false,
+    description: "Tank net water level falling (emptying active)",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Alarms.HighHighLevel",
+    s7Addr: "DB1.DBX620.4",
+    nodes7Addr: "DB1,X620.4",
+    opcuaNodeId: 'ns=3;s="DB1_Alarms"."HighHighLevel"',
+    type: "BOOL",
+    direction: "INPUT",
+    unit: "",
+    group: "ALARM",
+    writable: false,
+    description: "Critical High-High tank level alarm (HH >= 95%)",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Alarms.LowLowLevel",
+    s7Addr: "DB1.DBX620.5",
+    nodes7Addr: "DB1,X620.5",
+    opcuaNodeId: 'ns=3;s="DB1_Alarms"."LowLowLevel"',
+    type: "BOOL",
+    direction: "INPUT",
+    unit: "",
+    group: "ALARM",
+    writable: false,
+    description: "Critical Low-Low tank level alarm (LL <= 5%)",
+    defaultValue: false,
+  },
+
+  // --- C. PROCESS STATISTICS (PLC-CALCULATED, bytes 622..661) ---
+  {
+    tag: "DB1_Stats.TotalOperatingTime_s",
+    s7Addr: "DB1.DBD622",
+    nodes7Addr: "DB1,DINT622",
+    opcuaNodeId: 'ns=3;s="DB1_Stats"."TotalOperatingTime_s"',
+    type: "DINT",
+    direction: "OUTPUT",
+    unit: "s",
+    group: "STATS",
+    writable: false,
+    description: "Cumulative PLC runtime counter across all cycles (seconds)",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Stats.CurrentOperatingTime_s",
+    s7Addr: "DB1.DBD626",
+    nodes7Addr: "DB1,DINT626",
+    opcuaNodeId: 'ns=3;s="DB1_Stats"."CurrentOperatingTime_s"',
+    type: "DINT",
+    direction: "OUTPUT",
+    unit: "s",
+    group: "STATS",
+    writable: false,
+    description: "Elapsed operating time for active run cycle (seconds)",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Stats.TotalStartCycles",
+    s7Addr: "DB1.DBD630",
+    nodes7Addr: "DB1,DINT630",
+    opcuaNodeId: 'ns=3;s="DB1_Stats"."TotalStartCycles"',
+    type: "DINT",
+    direction: "OUTPUT",
+    unit: "cyc",
+    group: "STATS",
+    writable: false,
+    description: "Cumulative count of PLC start transitions",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Stats.TotalStopCycles",
+    s7Addr: "DB1.DBD634",
+    nodes7Addr: "DB1,DINT634",
+    opcuaNodeId: 'ns=3;s="DB1_Stats"."TotalStopCycles"',
+    type: "DINT",
+    direction: "OUTPUT",
+    unit: "cyc",
+    group: "STATS",
+    writable: false,
+    description: "Cumulative count of PLC stop transitions",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Stats.TotalWaterFilled_L",
+    s7Addr: "DB1.DBD638",
+    nodes7Addr: "DB1,REAL638",
+    opcuaNodeId: 'ns=3;s="DB1_Stats"."TotalWaterFilled_L"',
+    type: "REAL",
+    direction: "OUTPUT",
+    unit: "L",
+    group: "STATS",
+    writable: false,
+    description: "Total integrated inlet water volume filled (liters)",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Stats.TotalWaterDischarged_L",
+    s7Addr: "DB1.DBD642",
+    nodes7Addr: "DB1,REAL642",
+    opcuaNodeId: 'ns=3;s="DB1_Stats"."TotalWaterDischarged_L"',
+    type: "REAL",
+    direction: "OUTPUT",
+    unit: "L",
+    group: "STATS",
+    writable: false,
+    description: "Total integrated outlet + drain water volume discharged (liters)",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Stats.CurrentFillingRate_Lmin",
+    s7Addr: "DB1.DBD646",
+    nodes7Addr: "DB1,REAL646",
+    opcuaNodeId: 'ns=3;s="DB1_Stats"."CurrentFillingRate_Lmin"',
+    type: "REAL",
+    direction: "OUTPUT",
+    unit: "L/min",
+    group: "STATS",
+    writable: false,
+    description: "Current net positive filling rate computed in PLC",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Stats.CurrentEmptyingRate_Lmin",
+    s7Addr: "DB1.DBD650",
+    nodes7Addr: "DB1,REAL650",
+    opcuaNodeId: 'ns=3;s="DB1_Stats"."CurrentEmptyingRate_Lmin"',
+    type: "REAL",
+    direction: "OUTPUT",
+    unit: "L/min",
+    group: "STATS",
+    writable: false,
+    description: "Current net negative emptying rate computed in PLC",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Stats.MaxRecordedLevel_pct",
+    s7Addr: "DB1.DBD654",
+    nodes7Addr: "DB1,REAL654",
+    opcuaNodeId: 'ns=3;s="DB1_Stats"."MaxRecordedLevel_pct"',
+    type: "REAL",
+    direction: "OUTPUT",
+    unit: "%",
+    group: "STATS",
+    writable: false,
+    description: "Peak tank level percentage recorded by PLC",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Stats.MinRecordedLevel_pct",
+    s7Addr: "DB1.DBD658",
+    nodes7Addr: "DB1,REAL658",
+    opcuaNodeId: 'ns=3;s="DB1_Stats"."MinRecordedLevel_pct"',
+    type: "REAL",
+    direction: "OUTPUT",
+    unit: "%",
+    group: "STATS",
+    writable: false,
+    description: "Minimum tank level percentage recorded by PLC",
+    defaultValue: 100,
+  },
+
+  // --- D. ALARMS & DIAGNOSTICS ADDITIONS (bytes 662..747) ---
+  {
+    tag: "DB1_Alarms.ActiveAlarm",
+    s7Addr: "DB1.DBX662.0",
+    nodes7Addr: "DB1,X662.0",
+    opcuaNodeId: 'ns=3;s="DB1_Alarms"."ActiveAlarm"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "ALARM",
+    writable: false,
+    description: "Summary bit indicating at least one active PLC alarm",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Alarms.AlarmCode",
+    s7Addr: "DB1.DBD664",
+    nodes7Addr: "DB1,DINT664",
+    opcuaNodeId: 'ns=3;s="DB1_Alarms"."AlarmCode"',
+    type: "DINT",
+    direction: "OUTPUT",
+    unit: "",
+    group: "ALARM",
+    writable: false,
+    description: "Highest-priority active PLC alarm code (0 = no active alarm)",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Alarms.AlarmDescription",
+    s7Addr: "DB1.DBB668",
+    nodes7Addr: "DB1,S668.48",
+    opcuaNodeId: 'ns=3;s="DB1_Alarms"."AlarmDescription"',
+    type: "STRING",
+    stringMaxLen: 48,
+    direction: "OUTPUT",
+    unit: "",
+    group: "ALARM",
+    writable: false,
+    description: "Active PLC alarm description text (bytes 668..717)",
+    defaultValue: "NONE",
+  },
+  {
+    tag: "DB1_Alarms.AlarmTimestamp",
+    s7Addr: "DB1.DBB718",
+    nodes7Addr: "DB1,S718.24",
+    opcuaNodeId: 'ns=3;s="DB1_Alarms"."AlarmTimestamp"',
+    type: "STRING",
+    stringMaxLen: 24,
+    direction: "OUTPUT",
+    unit: "",
+    group: "ALARM",
+    writable: false,
+    description: "PLC-formatted alarm timestamp string (bytes 718..743)",
+    defaultValue: "—",
+  },
+  {
+    tag: "DB1_Diag.CommDiagCode",
+    s7Addr: "DB1.DBD744",
+    nodes7Addr: "DB1,DINT744",
+    opcuaNodeId: 'ns=3;s="DB1_Diag"."CommDiagCode"',
+    type: "DINT",
+    direction: "OUTPUT",
+    unit: "",
+    group: "ALARM",
+    writable: false,
+    description: "PLC PROFINET / communication diagnostic status code (0 = healthy)",
+    defaultValue: 0,
+  },
+
+  // --- E. ANIMATION & VISUALIZATION (bytes 748..807) ---
+  {
+    tag: "DB1_Anim.AnimationEnable",
+    s7Addr: "DB1.DBX748.0",
+    nodes7Addr: "DB1,X748.0",
+    opcuaNodeId: 'ns=3;s="DB1_Anim"."AnimationEnable"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "ANIM",
+    writable: false,
+    description: "PLC permission bit enabling 3D/2D tank & flow animations",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Anim.WaterInletAnimState",
+    s7Addr: "DB1.DBX748.1",
+    nodes7Addr: "DB1,X748.1",
+    opcuaNodeId: 'ns=3;s="DB1_Anim"."WaterInletAnimState"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "ANIM",
+    writable: false,
+    description: "Inlet water flow stream animation active bit",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Anim.WaterOutletAnimState",
+    s7Addr: "DB1.DBX748.2",
+    nodes7Addr: "DB1,X748.2",
+    opcuaNodeId: 'ns=3;s="DB1_Anim"."WaterOutletAnimState"',
+    type: "BOOL",
+    direction: "OUTPUT",
+    unit: "",
+    group: "ANIM",
+    writable: false,
+    description: "Outlet water flow stream animation active bit",
+    defaultValue: false,
+  },
+  {
+    tag: "DB1_Anim.TankFilling_pct",
+    s7Addr: "DB1.DBD750",
+    nodes7Addr: "DB1,REAL750",
+    opcuaNodeId: 'ns=3;s="DB1_Anim"."TankFilling_pct"',
+    type: "REAL",
+    direction: "OUTPUT",
+    unit: "%",
+    group: "ANIM",
+    writable: false,
+    description: "PLC-governed tank fill percentage for HMI animation (0..100%)",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Anim.PumpStatus",
+    s7Addr: "DB1.DBB754",
+    nodes7Addr: "DB1,S754.16",
+    opcuaNodeId: 'ns=3;s="DB1_Anim"."PumpStatus"',
+    type: "STRING",
+    stringMaxLen: 16,
+    direction: "OUTPUT",
+    unit: "",
+    group: "ANIM",
+    writable: false,
+    description: "PLC pump status string for HMI animation (bytes 754..771)",
+    defaultValue: "OFF",
+  },
+  {
+    tag: "DB1_Anim.ValveStatus",
+    s7Addr: "DB1.DBB772",
+    nodes7Addr: "DB1,S772.16",
+    opcuaNodeId: 'ns=3;s="DB1_Anim"."ValveStatus"',
+    type: "STRING",
+    stringMaxLen: 16,
+    direction: "OUTPUT",
+    unit: "",
+    group: "ANIM",
+    writable: false,
+    description: "PLC composite valve status string for HMI animation (bytes 772..789)",
+    defaultValue: "CLOSED",
+  },
+  {
+    tag: "DB1_Anim.ProcessState",
+    s7Addr: "DB1.DBB790",
+    nodes7Addr: "DB1,S790.16",
+    opcuaNodeId: 'ns=3;s="DB1_Anim"."ProcessState"',
+    type: "STRING",
+    stringMaxLen: 16,
+    direction: "OUTPUT",
+    unit: "",
+    group: "ANIM",
+    writable: false,
+    description: "Overall PLC process state (STOPPED / READY / RUNNING / FILLING / EMPTYING / FAULT, bytes 790..807)",
+    defaultValue: "STOPPED",
+  },
+
+  // --- F. COMMUNICATION & SYSTEM DIAGNOSTICS (bytes 808..873) ---
+  {
+    tag: "DB1_Comm.Heartbeat",
+    s7Addr: "DB1.DBD808",
+    nodes7Addr: "DB1,DINT808",
+    opcuaNodeId: 'ns=3;s="DB1_Comm"."Heartbeat"',
+    type: "DINT",
+    direction: "OUTPUT",
+    unit: "cnt",
+    group: "COMM",
+    writable: false,
+    description: "Incrementing PLC OB1/OB30 heartbeat counter for watchdog monitoring",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Comm.CommStatus",
+    s7Addr: "DB1.DBB812",
+    nodes7Addr: "DB1,S812.16",
+    opcuaNodeId: 'ns=3;s="DB1_Comm"."CommStatus"',
+    type: "STRING",
+    stringMaxLen: 16,
+    direction: "OUTPUT",
+    unit: "",
+    group: "COMM",
+    writable: false,
+    description: "PLC communication diagnostic status string (bytes 812..829)",
+    defaultValue: "OFFLINE",
+  },
+  {
+    tag: "DB1_Comm.PlcOperatingMode",
+    s7Addr: "DB1.DBB830",
+    nodes7Addr: "DB1,S830.12",
+    opcuaNodeId: 'ns=3;s="DB1_Comm"."PlcOperatingMode"',
+    type: "STRING",
+    stringMaxLen: 12,
+    direction: "OUTPUT",
+    unit: "",
+    group: "COMM",
+    writable: false,
+    description: "PLC CPU operating mode (RUN / STOP / STARTUP / FAULT, bytes 830..843)",
+    defaultValue: "STOP",
+  },
+  {
+    tag: "DB1_Comm.ScanCycle_ms",
+    s7Addr: "DB1.DBD844",
+    nodes7Addr: "DB1,REAL844",
+    opcuaNodeId: 'ns=3;s="DB1_Comm"."ScanCycle_ms"',
+    type: "REAL",
+    direction: "OUTPUT",
+    unit: "ms",
+    group: "COMM",
+    writable: false,
+    description: "PLC OB1 last scan cycle duration (milliseconds)",
+    defaultValue: 0,
+  },
+  {
+    tag: "DB1_Comm.LastValidUpdate",
+    s7Addr: "DB1.DBB848",
+    nodes7Addr: "DB1,S848.24",
+    opcuaNodeId: 'ns=3;s="DB1_Comm"."LastValidUpdate"',
+    type: "STRING",
+    stringMaxLen: 24,
+    direction: "OUTPUT",
+    unit: "",
+    group: "COMM",
+    writable: false,
+    description: "Timestamp of last valid PLC process cycle (bytes 848..873)",
+    defaultValue: "—",
+  },
 ];
+
+// All PLC tags are strictly read-only from the Node.js & Web HMI perspective:
+// Siemens TIA Portal PLC is the sole master controller.
+export const PLC_TAG_SPECS: readonly PlcTagSpec[] = RAW_PLC_TAG_SPECS.map((spec) => ({
+  ...spec,
+  category: resolveTagCategory(spec.tag, spec.group),
+  writable: false,
+  requiresConfirmation: false,
+}));
 
 export const PLC_TAG_MAP = new Map<string, PlcTagSpec>(
   PLC_TAG_SPECS.map((spec) => [spec.tag, spec]),
@@ -1728,74 +2340,24 @@ export const OUTPUT_TAGS = new Set<string>(
   PLC_TAG_SPECS.filter((spec) => spec.direction === "OUTPUT").map((spec) => spec.tag),
 );
 
-// Authoritative subset of fast-cycle I/O tags polled continuously from real S7/OPC UA hardware
-export const REAL_PLC_CORE_TAGS: readonly string[] = [
-  "DB1_Tank.WaterLevel_m",
-  "DB1_Tank.WaterLevel_pct",
-  "DB1_Tank.MaxLevel_m",
-  "DB1_Tank.MaxCapacity_L",
-  "DB1_Tank.Radius_m",
-  "DB1_Tank.Area_m2",
-  "DB1_Tank.Volume_L",
-  "DB1_Tank.HydroPressure_bar",
-  "DB1_Flow.Inlet_Lmin",
-  "DB1_Flow.Outlet_Lmin",
-  "DB1_Flow.Recirc_Lmin",
-  "DB1_Flow.Drain_Lmin",
-  "DB1_Flow.Pressure_bar",
-  "DB1_Flow.OutletPressure_bar",
-  "DB1_Flow.SuctionPressure_bar",
-  "DB1_Flow.Temp_C",
-  "DB1_Flow.Density_kgm3",
-  "DB1_Pump.Running",
-  "DB1_Pump.State",
-  "DB1_Pump.SpeedSetpoint_pct",
-  "DB1_Pump.Speed_rpm",
-  "DB1_Pump.RatedSpeed_rpm",
-  "DB1_Pump.Head_m",
-  "DB1_Pump.Efficiency_pct",
-  "DB1_Pump.Power_kW",
-  "DB1_Pump.MinSuction_bar",
-  "DB1_Pump.MaxPressure_bar",
-  "DB1_Valve.OutletOpen",
-  "DB1_Valve.InletOpening_pct",
-  "DB1_Valve.OutletOpening_pct",
-  "DB1_Valve.InletActual_pct",
-  "DB1_Valve.OutletActual_pct",
-  "DB1_Valve.RecircOpening_pct",
-  "DB1_Valve.InletIsoOpen",
-  "DB1_Valve.SuctionIsoOpen",
-  "DB1_Valve.OutletIsoOpen",
-  "DB1_Valve.DrainOpen",
-  "DB1_Valve.InletFault",
-  "DB1_Valve.OutletFault",
-  "DB1_Valve.SuctionFault",
-  "DB1_Alarms.HighLevel",
-  "DB1_Alarms.LowLevel",
-  "DB1_Alarms.HighSwitch_LSH",
-  "DB1_Alarms.LowSwitch_LSL",
-  "DB1_Alarms.DeadHead",
-  "DB1_Alarms.DryRun",
-  "DB1_Alarms.OverPressure",
-  "DB1_Alarms.ValveFault",
-  "DB1_Alarms.SensorFault",
-  "DB1_Alarms.ProcessFault",
-  "DB1_System.EmergencyStop",
-  "DB1_Cmd.PumpStart",
-  "DB1_Cmd.PumpStop",
-  "DB1_Cmd.InletValveOpen",
-  "DB1_Cmd.OutletValveOpen",
-  "DB1_Cmd.ControlValveSetpoint_pct",
-  "DB1_Cmd.AlarmReset",
-];
+// Complete authoritative DB1 monitoring list polled continuously from real S7/OPC UA hardware
+// (excludes raw PIW hardware I/O addresses so software PLCSIM/DB1 deployments never fail missing analog cards).
+export const REAL_PLC_CORE_TAGS: readonly string[] = PLC_TAG_SPECS.filter(
+  (spec) => !spec.nodes7Addr.startsWith("PIW"),
+).map((spec) => spec.tag);
 
 export function createDefaultPlcState(): DB1PlcState {
   const root: Record<string, Record<string, boolean | number | string>> = {
+    DB1_Ctrl: {},
     DB1_Tank: {},
     DB1_Flow: {},
     DB1_Pump: {},
     DB1_Valve: {},
     DB1_Alarms: {},
+    DB1_Stats: {},
+    DB1_Diag: {},
+    DB1_Anim: {},
+    DB1_Comm: {},
     DB1_Cmd: {},
     DB1_Sensors: {},
     DB1_Thermal: {},
@@ -1813,13 +2375,12 @@ export function createDefaultPlcState(): DB1PlcState {
 }
 
 export function createInitialTagMeta(): Map<string, TagMetaEntry> {
-  const nowIso = new Date().toISOString();
   const meta = new Map<string, TagMetaEntry>();
   for (const spec of PLC_TAG_SPECS) {
     meta.set(spec.tag, {
-      quality: "SIMULATED",
-      lastUpdate: nowIso,
-      commStatus: "SIM_LOCAL",
+      quality: "BAD",
+      lastUpdate: null,
+      commStatus: "DISCONNECTED",
     });
   }
   return meta;
@@ -1837,11 +2398,17 @@ export function validateOpcUaType(
     const num = Number(rawVal);
     return Number.isInteger(num) && num >= -32768 && num <= 32767 ? num : null;
   }
+  if (spec.type === "DINT") {
+    const num = Number(rawVal);
+    return Number.isInteger(num) && num >= -2147483648 && num <= 2147483647 ? num : null;
+  }
   if (spec.type === "REAL") {
     const num = Number(rawVal);
     return Number.isFinite(num) ? Number(num.toFixed(4)) : null;
   }
-  return typeof rawVal === "string" ? rawVal.trim() : String(rawVal);
+  const str = typeof rawVal === "string" ? rawVal.trim() : String(rawVal).trim();
+  const maxLen = spec.stringMaxLen ?? 48;
+  return str.slice(0, maxLen);
 }
 
 export function validateTagWrite(
@@ -1849,7 +2416,10 @@ export function validateTagWrite(
   rawValue: unknown,
 ): ValidationResult {
   if (!spec.writable) {
-    return { ok: false, error: `Tag ${spec.tag} is READ-ONLY (${spec.direction})` };
+    return {
+      ok: false,
+      error: `Tag ${spec.tag} is READ-ONLY (PLC-master architecture: control logic executes exclusively in TIA Portal)`,
+    };
   }
 
   if (spec.type === "BOOL") {
@@ -1891,6 +2461,23 @@ export function validateTagWrite(
     return { ok: true, value: num };
   }
 
+  if (spec.type === "DINT") {
+    const num = typeof rawValue === "number" ? rawValue : Number(rawValue);
+    if (!Number.isFinite(num) || !Number.isInteger(num)) {
+      return {
+        ok: false,
+        error: `Type mismatch for ${spec.tag}: expected integer DINT`,
+      };
+    }
+    if (num < -2147483648 || num > 2147483647) {
+      return {
+        ok: false,
+        error: `DINT overflow for ${spec.tag}: ${num} outside [-2147483648, 2147483647]`,
+      };
+    }
+    return { ok: true, value: num };
+  }
+
   if (spec.type === "REAL") {
     const num = typeof rawValue === "number" ? rawValue : Number(rawValue);
     if (!Number.isFinite(num)) {
@@ -1928,22 +2515,32 @@ export function validateTagWrite(
   return { ok: true, value: trimmed };
 }
 
+const CATEGORY_LABELS: Record<PlcTagCategory, string> = {
+  A_SYS_CTRL: "A. System Control",
+  B_TANK_PROC: "B. Water Tank Process",
+  C_STATISTICS: "C. Process Statistics",
+  D_ALARMS_DIAG: "D. Alarms & Diagnostics",
+  E_ANIM_VIS: "E. Animation & Visualization",
+  F_COMM_DIAG: "F. Communication & System Diagnostics",
+};
+
 export function generateTagMappingMarkdown(): string {
   const lines: string[] = [
     "# Siemens S7-1500 / TIA Portal DB1 & OPC UA Tag Mapping",
     "",
-    "- **Controller**: SIMATIC S7-1500 (PUT/GET S7 RFC1006 on TCP port `102` or OPC UA `opc.tcp://`) ",
+    "- **Architecture**: **PLC-Centric Master Control** — All process control logic, sequences, statistics, interlocks, and alarms execute exclusively inside Siemens TIA Portal.",
+    "- **Controller**: SIMATIC S7-1500 (PUT/GET S7 RFC1006 on TCP port `102` or OPC UA `opc.tcp://` on TCP port `4840`)",
     "- **Data Block**: `DB1` (Non-optimized / Standard S7 block access required for RFC1006 `nodes7` byte offsets)",
     "- **S7 String Sizing Rule**: Every `STRING[N]` occupies **`N + 2` bytes** in DB1 (`byte 0` = max length `N`, `byte 1` = actual length, `bytes 2..N+1` = ASCII chars).",
-    "- **Safety Policy**: Connections start in **Simulation Mode** (`DISCONNECTED`). All `INPUT` tags (including `DB1_System.EmergencyStop` and sensor values) are strictly read-only on hardware. Real PLC writes require explicit operator authorization, endpoint validation, command confirmation, and active interlock checks (`EmergencyStop`, `LSL-101`, `LSH-101`).",
+    "- **Access Policy**: The Node.js backend and Web HMI are strictly **Read-Only** monitors/visualizers for process and control tags (`RO`). Connections start `DISCONNECTED` with `BAD` quality until live PLC data arrives.",
     "",
-    "| Symbolic Tag Name | S7 Address | `nodes7` Item | OPC UA NodeId | Type | Direction | Unit | Access | Description |",
-    "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+    "| Category | Symbolic Tag Name | S7 Address | `nodes7` Item | OPC UA NodeId | Type | PLC Role | Unit | HMI Access | Description |",
+    "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
   ];
 
   for (const s of PLC_TAG_SPECS) {
     lines.push(
-      `| \`${s.tag}\` | \`${s.s7Addr}\` | \`${s.nodes7Addr}\` | \`${s.opcuaNodeId}\` | ${formatTagTypeLabel(s)} | **${s.direction}** | ${s.unit || "—"} | ${s.writable ? "R/W" : "RO"} | ${s.description} |`,
+      `| ${CATEGORY_LABELS[s.category]} | \`${s.tag}\` | \`${s.s7Addr}\` | \`${s.nodes7Addr}\` | \`${s.opcuaNodeId}\` | ${formatTagTypeLabel(s)} | **${s.direction}** | ${s.unit || "—"} | ${s.writable ? "R/W" : "RO"} | ${s.description} |`,
     );
   }
 

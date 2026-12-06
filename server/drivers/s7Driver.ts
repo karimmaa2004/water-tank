@@ -117,7 +117,7 @@ export async function writeS7Driver(
   const s7Val =
     spec.type === "REAL"
       ? Number(value)
-      : spec.type === "INT"
+      : spec.type === "INT" || spec.type === "DINT"
         ? Math.round(Number(value))
         : value;
 

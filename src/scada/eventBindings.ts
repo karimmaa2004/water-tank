@@ -58,23 +58,26 @@ export function bindScadaEvents(deps: ScadaEventBindingsDeps): ScadaEventActions
 
   dom.btnStart.addEventListener("click", () => {
     if (plcGatewayClient.isRealPlcMode()) {
-      setTiaTag("DB1_Cmd.PumpStart", true);
-    } else {
-      setTiaTag("DB1_Pump.Running", true);
+      dom.tiaFootStatus.textContent =
+        "PLC-Master Mode (RO): START command executes exclusively in Siemens TIA Portal (DB1_Ctrl.StartCmd).";
+      return;
     }
+    setTiaTag("DB1_Pump.Running", true);
   });
 
   dom.btnStop.addEventListener("click", () => {
     if (plcGatewayClient.isRealPlcMode()) {
-      setTiaTag("DB1_Cmd.PumpStop", true);
-    } else {
-      setTiaTag("DB1_Pump.Running", false);
+      dom.tiaFootStatus.textContent =
+        "PLC-Master Mode (RO): STOP command executes exclusively in Siemens TIA Portal (DB1_Ctrl.StopCmd).";
+      return;
     }
+    setTiaTag("DB1_Pump.Running", false);
   });
 
   dom.btnReset.addEventListener("click", () => {
     if (plcGatewayClient.isRealPlcMode()) {
-      setTiaTag("DB1_Cmd.AlarmReset", true);
+      dom.tiaFootStatus.textContent =
+        "PLC-Master Mode (RO): RESET command executes exclusively in Siemens TIA Portal (DB1_Ctrl.ResetCmd).";
       return;
     }
     hydraulicEngine.reset();

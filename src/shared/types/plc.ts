@@ -1,6 +1,13 @@
-export type PlcDataType = "BOOL" | "INT" | "REAL" | "STRING";
+export type PlcDataType = "BOOL" | "INT" | "DINT" | "REAL" | "STRING";
 export type PlcDirection = "INPUT" | "OUTPUT" | "INOUT";
-export type PlcTagGroup = "TANK" | "FLOW" | "ACT" | "CMD" | "SENS" | "THERM" | "ALARM";
+export type PlcTagGroup = "TANK" | "FLOW" | "ACT" | "CMD" | "SENS" | "THERM" | "ALARM" | "STATS" | "ANIM" | "COMM";
+export type PlcTagCategory =
+  | "A_SYS_CTRL"
+  | "B_TANK_PROC"
+  | "C_STATISTICS"
+  | "D_ALARMS_DIAG"
+  | "E_ANIM_VIS"
+  | "F_COMM_DIAG";
 export type PlcTagQuality = "GOOD" | "UNCERTAIN" | "BAD" | "SIMULATED";
 
 export interface PlcTagSpec {
@@ -13,6 +20,7 @@ export interface PlcTagSpec {
   direction: PlcDirection;
   unit: string;
   group: PlcTagGroup;
+  category: PlcTagCategory;
   writable: boolean;
   requiresConfirmation?: boolean;
   min?: number;
@@ -29,7 +37,7 @@ export interface ValidationResult {
   error?: string;
 }
 
-export type PlcOperatingMode = "SIMULATION" | "REAL_PLC";
+export type PlcOperatingMode = "REAL_PLC" | "SIMULATION";
 export type PlcCommState =
   | "SIMULATION"
   | "DISCONNECTED"
@@ -64,6 +72,9 @@ export interface PlcDiagnostics {
   nextReconnectAt: string | null;
   connectedSince: string | null;
   lastPollAt: string | null;
+  lastValidProcessUpdate: string | null;
+  heartbeatValue: number | null;
+  heartbeatHealthy: boolean;
   lastErrorCode: string | null;
   lastErrorMessage: string | null;
 }
@@ -75,6 +86,7 @@ export interface PlcTagRuntime {
   type: PlcDataType;
   direction: PlcDirection;
   unit: string;
+  category: PlcTagCategory;
   writable: boolean;
   requiresConfirmation: boolean;
   value: boolean | number | string | null;
@@ -96,6 +108,7 @@ export interface PlcStatusSnapshot {
   mode: PlcOperatingMode;
   commState: PlcCommState;
   hardwareConnected: boolean;
+  plcMasterOnly: boolean;
   config: PlcConfig;
   auth: PlcAuthPublicState;
   diagnostics: PlcDiagnostics;
@@ -110,6 +123,17 @@ export interface TagMetaEntry {
 }
 
 export interface DB1PlcState {
+  DB1_Ctrl: {
+    StartCmd: boolean;
+    StopCmd: boolean;
+    ResetCmd: boolean;
+    SystemEnabled: boolean;
+    SystemRunning: boolean;
+    SystemStopped: boolean;
+    SystemReady: boolean;
+    SystemFault: boolean;
+    OperatingMode: string;
+  };
   DB1_Tank: {
     WaterLevel_m: number;
     WaterLevel_pct: number;
@@ -119,6 +143,10 @@ export interface DB1PlcState {
     Area_m2: number;
     Volume_L: number;
     HydroPressure_bar: number;
+    WaterInletStatus: boolean;
+    WaterOutletStatus: boolean;
+    FillingStatus: boolean;
+    EmptyingStatus: boolean;
   };
   DB1_Flow: {
     Inlet_Lmin: number;
@@ -172,6 +200,8 @@ export interface DB1PlcState {
   DB1_Alarms: {
     HighLevel: boolean;
     LowLevel: boolean;
+    HighHighLevel: boolean;
+    LowLowLevel: boolean;
     HighSwitch_LSH: boolean;
     LowSwitch_LSL: boolean;
     DeadHead: boolean;
@@ -180,6 +210,41 @@ export interface DB1PlcState {
     ValveFault: boolean;
     SensorFault: boolean;
     ProcessFault: boolean;
+    ActiveAlarm: boolean;
+    AlarmCode: number;
+    AlarmDescription: string;
+    AlarmTimestamp: string;
+  };
+  DB1_Stats: {
+    TotalOperatingTime_s: number;
+    CurrentOperatingTime_s: number;
+    TotalStartCycles: number;
+    TotalStopCycles: number;
+    TotalWaterFilled_L: number;
+    TotalWaterDischarged_L: number;
+    CurrentFillingRate_Lmin: number;
+    CurrentEmptyingRate_Lmin: number;
+    MaxRecordedLevel_pct: number;
+    MinRecordedLevel_pct: number;
+  };
+  DB1_Diag: {
+    CommDiagCode: number;
+  };
+  DB1_Anim: {
+    AnimationEnable: boolean;
+    TankFilling_pct: number;
+    WaterInletAnimState: boolean;
+    WaterOutletAnimState: boolean;
+    PumpStatus: string;
+    ValveStatus: string;
+    ProcessState: string;
+  };
+  DB1_Comm: {
+    Heartbeat: number;
+    CommStatus: string;
+    PlcOperatingMode: string;
+    ScanCycle_ms: number;
+    LastValidUpdate: string;
   };
   DB1_Cmd: {
     PumpStart: boolean;

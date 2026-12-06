@@ -53,6 +53,7 @@ export interface PlcStoreCallbacks {
 export interface TiaMappingExport {
   project: string;
   controller: string;
+  plcMasterOnly: boolean;
   mode: PlcOperatingMode;
   commState: PlcCommState;
   endpoint: string;
@@ -63,6 +64,7 @@ export interface TiaMappingExport {
     s7Address: string;
     opcuaNodeId: string;
     dataType: string;
+    category: string;
     direction: string;
     unit: string | null;
     writable: boolean;
@@ -105,7 +107,7 @@ export function formatTiaNumeric(schema: PlcTagSpec, val: unknown): string {
     return "—";
   }
   const num = Number(val);
-  if (schema.type === "INT" || schema.tag.endsWith("_rpm")) {
+  if (schema.type === "INT" || schema.type === "DINT" || schema.tag.endsWith("_rpm")) {
     return Math.round(num).toLocaleString("en-US");
   }
   if (
@@ -371,9 +373,27 @@ export function createPlcStateStore(
     const blkRec = getBlockRecord(block);
     if (!blkRec || !(field in blkRec)) return false;
 
+    if (tagName === "DB1_System.CameraMode") {
+      const mode: "AUTO" | "MANUAL" =
+        String(rawValue).toUpperCase() === "MANUAL" ? "MANUAL" : "AUTO";
+      plcState.DB1_System.CameraMode = mode;
+      callbacks.onCameraModeChange?.(mode);
+      callbacks.onUiSync?.();
+      if (!skipNotify) {
+        tiaListeners.forEach((cb) => {
+          try {
+            cb(tagName, mode, plcState);
+          } catch {
+            /* ignore subscriber errors */
+          }
+        });
+      }
+      return true;
+    }
+
     const schema = PLC_TAG_MAP.get(tagName);
     if (!schema || !schema.writable) {
-      const msg = `${tagName} is a read-only ${schema?.direction || "INPUT"} tag and cannot be overwritten via DB1 commands.`;
+      const msg = `${tagName} is READ-ONLY in PLC-Master architecture; control executes in TIA Portal.`;
       callbacks.onStatusMessage?.(msg, false);
       return false;
     }
@@ -695,9 +715,10 @@ export function createPlcStateStore(
     const snap = callbacks.getGatewayInfo?.();
     return {
       project: "Water_Tank_Monitoring_System_FIG1",
-      controller: "SIMATIC S7-1500 / OPC UA Gateway",
-      mode: snap?.mode || "SIMULATION",
-      commState: snap?.commState || "SIMULATION",
+      controller: "SIMATIC S7-1500 / OPC UA Gateway (PLC-Master Read-Only)",
+      plcMasterOnly: true,
+      mode: snap?.mode || "REAL_PLC",
+      commState: snap?.commState || "DISCONNECTED",
       endpoint: snap?.config
         ? snap.config.protocol === "OPC_UA"
           ? snap.config.opcuaEndpoint
@@ -707,15 +728,16 @@ export function createPlcStateStore(
       exportedAt: new Date().toISOString(),
       tags: PLC_TAG_SPECS.map((s) => {
         const meta = tagMeta.get(s.tag) || {
-          quality: "SIMULATED",
+          quality: "BAD",
           lastUpdate: null,
-          commStatus: "SIM_LOCAL",
+          commStatus: "DISCONNECTED",
         };
         return {
           symbolicName: s.tag,
           s7Address: s.s7Addr,
           opcuaNodeId: s.opcuaNodeId,
           dataType: s.type,
+          category: s.category,
           direction: s.direction,
           unit: s.unit || null,
           writable: s.writable,

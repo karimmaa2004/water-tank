@@ -15,6 +15,7 @@ export interface HistorianDomRefs {
   trendWindowBtns: HTMLElement[];
   alarmCountPill: HTMLElement;
   alarmQuickAckBtn: HTMLButtonElement;
+  alarmHistoryBtn: HTMLButtonElement;
   alarmActiveList: HTMLElement;
   alarmModal: HTMLElement;
   alarmModalSub: HTMLElement;
@@ -35,8 +36,10 @@ export interface HistorianDeps {
 }
 
 export interface HistorianAlarmEvalInput {
-  valvesList: ValveMap;
-  sensors: SensorsMap;
+  valvesList:
+    | ValveMap
+    | Record<keyof ValveMap, { actualPct: number; targetPct: number }>;
+  sensors: SensorsMap | Record<keyof SensorsMap, { scadaValue: number | null }>;
   sensorsSummary: SensorsSummary;
   pumpPressBar: number | null;
   levelPct: number | null;

@@ -893,7 +893,7 @@ export function createHudController(deps: HudControllerDeps): HudController {
       valvesList.hv100.actualPct <= 0.1 || valvesList.fcv101.actualPct <= 0.1;
     const outletClosed =
       valvesList.hv102.actualPct <= 0.1 || valvesList.fcv102.actualPct <= 0.1;
-    const pctLabel = ltPctInt !== null ? `${pctInt}%` : "BAD";
+    const pctLabel = ltPctInt !== null ? `${ltPctInt}%` : "BAD";
     const lvlLabel =
       hyd.hasLevel && levelM !== null ? `${levelM.toFixed(2)} m` : "BAD";
 

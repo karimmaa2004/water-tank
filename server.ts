@@ -11,7 +11,6 @@ import { PLC_TAG_SPECS, generateTagMappingMarkdown } from "./server/plcTagMap.ts
 import {
   HistorianStore,
   evaluateRealPlcAlarms,
-  type ActiveAlarmSpec,
 } from "./server/historianStore.ts";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -64,55 +63,10 @@ export function createPlcScadaApp(
         alarms: historian.getAlarmState(),
       });
 
-      socket.on("sim:telemetry", (rawPayload: unknown) => {
-        // Strictly ignore simulation telemetry when gateway is in REAL_PLC mode
-        if (gateway.mode !== "SIMULATION") return;
-        if (!rawPayload || typeof rawPayload !== "object") return;
-        const p = rawPayload as Record<string, unknown>;
-
-        const trendSample = historian.recordTrend({
-          levelPct: p.levelPct,
-          levelM: p.levelM,
-          inletLmin: p.inletLmin,
-          outletLmin: p.outletLmin,
-          pressureBar: p.pressureBar,
-          tempC: p.tempC,
-          mode: "SIMULATION",
-          quality:
-            p.quality === "GOOD" ||
-            p.quality === "UNCERTAIN" ||
-            p.quality === "BAD"
-              ? p.quality
-              : "SIMULATED",
-        });
-
-        if (trendSample && io) {
-          io.emit("historian:trend", trendSample);
-        }
-
-        if (Array.isArray(p.activeAlarms)) {
-          const specs: ActiveAlarmSpec[] = p.activeAlarms
-            .slice(0, 20)
-            .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
-            .map((item) => ({
-              code: String(item.code || "ALARM"),
-              title: String(item.title || item.code || "Alarm"),
-              severity:
-                item.severity === "CRITICAL" ||
-                item.severity === "HIGH" ||
-                item.severity === "MEDIUM" ||
-                item.severity === "INFO"
-                  ? item.severity
-                  : "MEDIUM",
-              tag: String(item.tag || "SIM"),
-              message: String(item.message || ""),
-            }));
-
-          const reconciled = historian.reconcileAlarms(specs, "SIMULATION");
-          if (reconciled.changed && io) {
-            io.emit("historian:alarms", reconciled.state);
-          }
-        }
+      // PLC-Master Architecture: Web clients never inject process telemetry.
+      // Any sim:telemetry packets from legacy/external clients are strictly ignored.
+      socket.on("sim:telemetry", () => {
+        /* ignored — Siemens TIA Portal PLC is the sole source of process telemetry */
       });
     });
 
@@ -121,44 +75,42 @@ export function createPlcScadaApp(
         io.emit("plc:status", snap);
       }
 
-      if (snap.mode === "REAL_PLC") {
-        const hwConnected = snap.commState === "CONNECTED";
-        const lvTag = snap.tags["DB1_Tank.WaterLevel_m"];
-        const lvPctTag = snap.tags["DB1_Tank.WaterLevel_pct"];
-        const inTag = snap.tags["DB1_Flow.Inlet_Lmin"];
-        const outTag = snap.tags["DB1_Flow.Outlet_Lmin"];
-        const pTag = snap.tags["DB1_Flow.Pressure_bar"];
-        const tTag = snap.tags["DB1_Flow.Temp_C"];
+      const hwConnected = snap.commState === "CONNECTED";
+      const lvTag = snap.tags["DB1_Tank.WaterLevel_m"];
+      const lvPctTag = snap.tags["DB1_Tank.WaterLevel_pct"];
+      const inTag = snap.tags["DB1_Flow.Inlet_Lmin"];
+      const outTag = snap.tags["DB1_Flow.Outlet_Lmin"];
+      const pTag = snap.tags["DB1_Flow.Pressure_bar"];
+      const tTag = snap.tags["DB1_Flow.Temp_C"];
 
-        const anyBad =
-          !hwConnected ||
-          lvTag?.quality === "BAD" ||
-          inTag?.quality === "BAD" ||
-          outTag?.quality === "BAD";
+      const anyBad =
+        !hwConnected ||
+        lvTag?.quality === "BAD" ||
+        inTag?.quality === "BAD" ||
+        outTag?.quality === "BAD";
 
-        const sample = historian.recordTrend({
-          levelPct: hwConnected && lvPctTag?.quality !== "BAD" ? lvPctTag?.value : null,
-          levelM: hwConnected && lvTag?.quality !== "BAD" ? lvTag?.value : null,
-          inletLmin: hwConnected && inTag?.quality !== "BAD" ? inTag?.value : null,
-          outletLmin: hwConnected && outTag?.quality !== "BAD" ? outTag?.value : null,
-          pressureBar: hwConnected && pTag?.quality !== "BAD" ? pTag?.value : null,
-          tempC: hwConnected && tTag?.quality !== "BAD" ? tTag?.value : null,
-          mode: "REAL_PLC",
-          quality: anyBad ? "BAD" : "GOOD",
-        });
+      const sample = historian.recordTrend({
+        levelPct: hwConnected && lvPctTag?.quality !== "BAD" ? lvPctTag?.value : null,
+        levelM: hwConnected && lvTag?.quality !== "BAD" ? lvTag?.value : null,
+        inletLmin: hwConnected && inTag?.quality !== "BAD" ? inTag?.value : null,
+        outletLmin: hwConnected && outTag?.quality !== "BAD" ? outTag?.value : null,
+        pressureBar: hwConnected && pTag?.quality !== "BAD" ? pTag?.value : null,
+        tempC: hwConnected && tTag?.quality !== "BAD" ? tTag?.value : null,
+        mode: "REAL_PLC",
+        quality: anyBad ? "BAD" : "GOOD",
+      });
 
-        if (sample && io) {
-          io.emit("historian:trend", sample);
-        }
+      if (sample && io) {
+        io.emit("historian:trend", sample);
+      }
 
-        const nowMs = Date.now();
-        if (nowMs - lastRealAlarmSyncMs >= 400 || !hwConnected) {
-          lastRealAlarmSyncMs = nowMs;
-          const activeSpecs = evaluateRealPlcAlarms(snap);
-          const reconciled = historian.reconcileAlarms(activeSpecs, "REAL_PLC");
-          if (reconciled.changed && io) {
-            io.emit("historian:alarms", reconciled.state);
-          }
+      const nowMs = Date.now();
+      if (nowMs - lastRealAlarmSyncMs >= 400 || !hwConnected) {
+        lastRealAlarmSyncMs = nowMs;
+        const activeSpecs = evaluateRealPlcAlarms(snap);
+        const reconciled = historian.reconcileAlarms(activeSpecs, "REAL_PLC");
+        if (reconciled.changed && io) {
+          io.emit("historian:alarms", reconciled.state);
         }
       }
     });
@@ -186,8 +138,9 @@ export function createPlcScadaApp(
         return;
       }
       res.json({
-        controller: "SIMATIC S7-1500 / OPC UA",
+        controller: "SIMATIC S7-1500 / OPC UA (PLC Master Only)",
         dataBlock: "DB1 (Standard / Non-optimized)",
+        plcMasterOnly: true,
         tagCount: PLC_TAG_SPECS.length,
         tags: PLC_TAG_SPECS,
       });

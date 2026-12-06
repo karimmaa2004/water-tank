@@ -71,11 +71,13 @@ export class PlcGatewayManager {
   private consecutiveFailures: number;
   private rttSamples: number[];
   private connectionGeneration: number;
+  private lastHeartbeatVal: number | null;
+  private lastHeartbeatChangedAtMs: number;
   private statusListeners: Set<(snapshot: PlcStatusSnapshot) => void>;
 
   constructor() {
-    this.mode = "SIMULATION";
-    this.commState = "SIMULATION";
+    this.mode = "REAL_PLC";
+    this.commState = "DISCONNECTED";
     this.config = {
       protocol: "S7_RFC1006",
       host: "192.168.101.23",
@@ -99,6 +101,9 @@ export class PlcGatewayManager {
       nextReconnectAt: null,
       connectedSince: null,
       lastPollAt: null,
+      lastValidProcessUpdate: null,
+      heartbeatValue: null,
+      heartbeatHealthy: false,
       lastErrorCode: null,
       lastErrorMessage: null,
     };
@@ -120,10 +125,12 @@ export class PlcGatewayManager {
     this.consecutiveFailures = 0;
     this.rttSamples = [];
     this.connectionGeneration = 0;
+    this.lastHeartbeatVal = null;
+    this.lastHeartbeatChangedAtMs = 0;
     this.statusListeners = new Set();
 
     this.tags = {};
-    this.resetTagsForMode("SIMULATED", "SIM_LOCAL");
+    this.resetTagsForMode("BAD", "DISCONNECTED");
   }
 
   onStatusChange(listener: (snapshot: PlcStatusSnapshot) => void): () => void {
@@ -146,7 +153,6 @@ export class PlcGatewayManager {
   }
 
   private resetTagsForMode(quality: PlcTagQuality, commStatus: string): void {
-    const nowIso = quality === "SIMULATED" ? new Date().toISOString() : null;
     for (const spec of PLC_TAG_SPECS) {
       this.tags[spec.tag] = {
         tag: spec.tag,
@@ -155,11 +161,12 @@ export class PlcGatewayManager {
         type: spec.type,
         direction: spec.direction,
         unit: spec.unit,
-        writable: spec.writable,
-        requiresConfirmation: Boolean(spec.requiresConfirmation),
-        value: quality === "SIMULATED" ? spec.defaultValue : null,
+        category: spec.category,
+        writable: false,
+        requiresConfirmation: false,
+        value: null,
         quality,
-        lastUpdate: nowIso,
+        lastUpdate: null,
         commStatus,
       };
     }
@@ -264,9 +271,9 @@ export class PlcGatewayManager {
       this.testVerified = false;
       this.riskAcknowledged = false;
       await this.disconnect();
-      this.mode = "SIMULATION";
-      this.commState = "SIMULATION";
-      this.resetTagsForMode("SIMULATED", "SIM_LOCAL");
+      this.mode = "REAL_PLC";
+      this.commState = "DISCONNECTED";
+      this.resetTagsForMode("BAD", "DISCONNECTED");
     }
     this.emitStatusChange();
   }
@@ -284,11 +291,13 @@ export class PlcGatewayManager {
   }
 
   getStatus(token?: string | null): PlcStatusSnapshot {
-    const hardwareConnected = this.mode === "REAL_PLC" && this.commState === "CONNECTED";
+    const hardwareConnected =
+      this.mode === "REAL_PLC" && this.commState === "CONNECTED";
     return {
       mode: this.mode,
       commState: this.commState,
       hardwareConnected,
+      plcMasterOnly: true,
       config: { ...this.config },
       auth: this.getAuthState(token),
       diagnostics: { ...this.diagnostics },
@@ -304,24 +313,22 @@ export class PlcGatewayManager {
   }
 
   async setMode(nextMode: PlcOperatingMode, confirmed: boolean): Promise<void> {
-    if (nextMode !== "SIMULATION" && nextMode !== "REAL_PLC") {
-      throw new GatewayHttpError(400, "INVALID_MODE", "Mode must be SIMULATION or REAL_PLC");
+    if (nextMode === "SIMULATION") {
+      throw new GatewayHttpError(
+        403,
+        "PLC_MASTER_ONLY",
+        "Simulation mode is disabled: all process control logic executes exclusively in Siemens TIA Portal PLC",
+      );
     }
-    if (nextMode === "REAL_PLC" && !confirmed) {
+    if (nextMode !== "REAL_PLC") {
+      throw new GatewayHttpError(400, "INVALID_MODE", "Mode must be REAL_PLC");
+    }
+    if (!confirmed) {
       throw new GatewayHttpError(
         409,
         "CONFIRMATION_REQUIRED",
         "Explicit operator confirmation required before entering Real PLC Mode",
       );
-    }
-
-    if (nextMode === "SIMULATION") {
-      await this.disconnect();
-      this.mode = "SIMULATION";
-      this.commState = "SIMULATION";
-      this.resetTagsForMode("SIMULATED", "SIM_LOCAL");
-      this.emitStatusChange();
-      return;
     }
 
     this.mode = "REAL_PLC";
@@ -365,12 +372,12 @@ export class PlcGatewayManager {
     this.diagnostics.connectedSince = null;
     this.diagnostics.nextReconnectAt = null;
     this.diagnostics.rttMs = null;
-    if (this.mode === "REAL_PLC") {
-      this.commState = "DISCONNECTED";
-      this.markAllRealTagsBad("DISCONNECTED");
-    } else {
-      this.commState = "SIMULATION";
-    }
+    this.diagnostics.heartbeatHealthy = false;
+    this.lastHeartbeatVal = null;
+    this.lastHeartbeatChangedAtMs = 0;
+    this.mode = "REAL_PLC";
+    this.commState = "DISCONNECTED";
+    this.markAllRealTagsBad("DISCONNECTED");
     this.emitStatusChange();
   }
 
@@ -398,10 +405,14 @@ export class PlcGatewayManager {
     this.commState = "CONNECTING";
     this.autoReconnect = true;
     this.consecutiveFailures = 0;
+    this.lastHeartbeatVal = null;
+    this.lastHeartbeatChangedAtMs = Date.now();
     this.diagnostics.reconnectAttempts = 0;
     this.diagnostics.nextReconnectAt = null;
     this.diagnostics.lastErrorCode = null;
     this.diagnostics.lastErrorMessage = null;
+    this.diagnostics.heartbeatValue = null;
+    this.diagnostics.heartbeatHealthy = false;
     this.resetTagsForMode("BAD", "CONNECTING");
     this.emitStatusChange();
 
@@ -488,9 +499,44 @@ export class PlcGatewayManager {
       this.recordRtt(Math.max(1, Date.now() - t0));
       this.diagnostics.readSuccessCount += 1;
       this.diagnostics.lastPollAt = pollRes.nowIso;
+      this.consecutiveFailures = 0;
+
+      // Monitor PLC Heartbeat (DB1_Comm.Heartbeat) & CPU mode to detect frozen/STOP PLC scans
+      const hbTag = this.tags["DB1_Comm.Heartbeat"];
+      const plcModeStr = String(this.tags["DB1_Comm.PlcOperatingMode"]?.value || "").toUpperCase();
+      const nowMs = Date.now();
+      let heartbeatStalled = false;
+
+      if (hbTag && hbTag.quality !== "BAD" && typeof hbTag.value === "number") {
+        if (this.lastHeartbeatVal === null || hbTag.value !== this.lastHeartbeatVal) {
+          this.lastHeartbeatVal = hbTag.value;
+          this.lastHeartbeatChangedAtMs = nowMs;
+          this.diagnostics.heartbeatValue = hbTag.value;
+          this.diagnostics.heartbeatHealthy = plcModeStr !== "STOP";
+        } else {
+          const stallMs = Math.max(5000, this.config.pollIntervalMs * 8);
+          if (nowMs - this.lastHeartbeatChangedAtMs > stallMs) {
+            heartbeatStalled = true;
+            this.diagnostics.heartbeatHealthy = false;
+          }
+        }
+      }
+
+      if (heartbeatStalled || plcModeStr === "STOP") {
+        this.commState = "COMM_FAULT";
+        this.diagnostics.lastErrorCode = plcModeStr === "STOP" ? "PLC_STOP" : "HEARTBEAT_STALL";
+        this.diagnostics.lastErrorMessage =
+          plcModeStr === "STOP"
+            ? "PLC CPU reported STOP mode — process visualization frozen"
+            : "PLC heartbeat DB1_Comm.Heartbeat stalled — verify PLC is in RUN mode";
+        this.markAllRealTagsBad(this.diagnostics.lastErrorCode);
+        this.emitStatusChange();
+        return false;
+      }
+
+      this.diagnostics.lastValidProcessUpdate = pollRes.nowIso;
       this.diagnostics.lastErrorCode = null;
       this.diagnostics.lastErrorMessage = null;
-      this.consecutiveFailures = 0;
       if (this.commState !== "CONNECTED") {
         this.commState = "CONNECTED";
         if (!this.diagnostics.connectedSince) this.diagnostics.connectedSince = pollRes.nowIso;
@@ -503,6 +549,7 @@ export class PlcGatewayManager {
       if (gwErr.code === "TIMEOUT") this.diagnostics.timeoutCount += 1;
       this.diagnostics.lastErrorCode = gwErr.code;
       this.diagnostics.lastErrorMessage = gwErr.message;
+      this.diagnostics.heartbeatHealthy = false;
       this.consecutiveFailures += 1;
 
       if (throwOnFailure) throw gwErr;
@@ -525,14 +572,15 @@ export class PlcGatewayManager {
 
   private scheduleNextPoll(gen: number): void {
     if (gen !== this.connectionGeneration || this.mode !== "REAL_PLC") return;
-    if (this.commState !== "CONNECTED") return;
+    if (this.commState !== "CONNECTED" && this.commState !== "COMM_FAULT") return;
     this.pollTimer = setTimeout(async () => {
       if (gen !== this.connectionGeneration || this.mode !== "REAL_PLC") return;
-      const ok = await this.performPollOnce(gen, false);
-      if (gen === this.connectionGeneration && this.commState === "CONNECTED") {
+      await this.performPollOnce(gen, false);
+      if (
+        gen === this.connectionGeneration &&
+        (this.commState === "CONNECTED" || this.commState === "COMM_FAULT")
+      ) {
         this.scheduleNextPoll(gen);
-      } else if (!ok && this.commState === "RECONNECTING") {
-        // Reconnect scheduled inside performPollOnce
       }
     }, this.config.pollIntervalMs);
   }
@@ -588,93 +636,12 @@ export class PlcGatewayManager {
     if (!spec) {
       throw new GatewayHttpError(404, "UNKNOWN_TAG", `Unknown PLC symbolic tag: ${tagName}`);
     }
-    if (!spec.writable) {
-      throw new GatewayHttpError(
-        403,
-        spec.tag === "DB1_System.EmergencyStop" ? "READ_ONLY_SAFETY_INPUT" : "READ_ONLY_INPUT_TAG",
-        `Tag ${spec.tag} is a read-only ${spec.direction} tag and cannot be written from SCADA`,
-      );
-    }
-
-    const validation = validateTagWrite(spec, input.value);
-    if (!validation.ok || validation.value === undefined) {
-      throw new GatewayHttpError(400, "INVALID_TAG_VALUE", validation.error || "Invalid tag value");
-    }
-
-    if (spec.requiresConfirmation && input.confirmed !== true) {
-      throw new GatewayHttpError(
-        409,
-        "CONFIRMATION_REQUIRED",
-        `Explicit confirmation required before writing output tag ${spec.tag}`,
-      );
-    }
-
-    if (this.mode !== "REAL_PLC") {
-      throw new GatewayHttpError(
-        409,
-        "SIMULATION_MODE",
-        "Gateway is in Simulation Mode; switch to Real PLC Mode and connect to write hardware outputs",
-      );
-    }
-
-    if (this.commState !== "CONNECTED") {
-      throw new GatewayHttpError(
-        503,
-        "PLC_OFFLINE",
-        `Cannot write ${spec.tag} while PLC communication state is ${this.commState}`,
-      );
-    }
-
-    checkWriteInterlocks(this.tags, spec, validation.value);
-
-    if (this.writeInFlight) {
-      throw new GatewayHttpError(
-        429,
-        "WRITE_BUSY",
-        "A PLC write transaction is already in progress",
-      );
-    }
-
-    this.writeInFlight = true;
-    const t0 = Date.now();
-    try {
-      if (this.config.protocol === "S7_RFC1006") {
-        const conn = this.s7Conn;
-        if (!conn) throw new GatewayHttpError(503, "NOT_CONNECTED", "S7 connection unavailable");
-        await writeS7Driver(conn, spec, validation.value, this.config.timeoutMs);
-      } else {
-        const session = this.opcuaSession;
-        if (!session) throw new GatewayHttpError(503, "NOT_CONNECTED", "OPC UA session unavailable");
-        await writeOpcUaDriver(session, spec, validation.value, this.config.timeoutMs);
-      }
-
-      const rttMs = Math.max(1, Date.now() - t0);
-      this.recordRtt(rttMs);
-      this.diagnostics.writeSuccessCount += 1;
-      const nowIso = new Date().toISOString();
-      if (this.tags[spec.tag]) {
-        this.tags[spec.tag].value = validation.value;
-        this.tags[spec.tag].quality = "GOOD";
-        this.tags[spec.tag].lastUpdate = nowIso;
-        this.tags[spec.tag].commStatus = "WRITE_OK";
-      }
-      this.emitStatusChange();
-      return { tag: spec.tag, value: validation.value, rttMs };
-    } catch (err) {
-      const gwErr = normalizeDriverError(err, `Failed writing ${spec.tag}`);
-      this.diagnostics.writeFailureCount += 1;
-      if (gwErr.code === "TIMEOUT") this.diagnostics.timeoutCount += 1;
-      this.diagnostics.lastErrorCode = gwErr.code;
-      this.diagnostics.lastErrorMessage = gwErr.message;
-      if (this.tags[spec.tag]) {
-        this.tags[spec.tag].quality = "BAD";
-        this.tags[spec.tag].commStatus = gwErr.code;
-      }
-      this.emitStatusChange();
-      throw gwErr;
-    } finally {
-      this.writeInFlight = false;
-    }
+    // PLC-Centric Master Architecture: Web HMI & Node.js gateway never write process or control tags.
+    throw new GatewayHttpError(
+      403,
+      "PLC_MASTER_ONLY",
+      `Write blocked for ${spec.tag}: all Start/Stop commands, actuators, and process logic execute exclusively inside Siemens TIA Portal PLC`,
+    );
   }
 
   resetDiagnostics(): PlcDiagnostics {

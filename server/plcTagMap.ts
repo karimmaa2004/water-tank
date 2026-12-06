@@ -16,6 +16,7 @@ export type {
   PlcDataType,
   PlcDirection,
   PlcTagGroup,
+  PlcTagCategory,
   PlcTagQuality,
   PlcTagSpec,
   ValidationResult,

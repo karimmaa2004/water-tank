@@ -138,9 +138,10 @@ export function createPlcGatewayClient(deps: PlcGatewayDeps): PlcGatewayClient {
   let syncedConfigOnce = false;
 
   let snapshot: PlcStatusSnapshot = {
-    mode: "SIMULATION",
-    commState: "SIMULATION",
+    mode: "REAL_PLC",
+    commState: "DISCONNECTED",
     hardwareConnected: false,
+    plcMasterOnly: true,
     config: {
       protocol: "S7_RFC1006",
       host: "192.168.101.23",
@@ -172,6 +173,9 @@ export function createPlcGatewayClient(deps: PlcGatewayDeps): PlcGatewayClient {
       nextReconnectAt: null,
       connectedSince: null,
       lastPollAt: null,
+      lastValidProcessUpdate: null,
+      heartbeatValue: null,
+      heartbeatHealthy: false,
       lastErrorCode: null,
       lastErrorMessage: null,
     },
@@ -218,15 +222,19 @@ export function createPlcGatewayClient(deps: PlcGatewayDeps): PlcGatewayClient {
       writeFailureCount: 0,
       timeoutCount: 0,
       reconnectAttempts: 0,
+      nextReconnectAt: null,
       connectedSince: null,
       lastPollAt: null,
+      lastValidProcessUpdate: null,
+      heartbeatValue: null,
+      heartbeatHealthy: false,
       lastErrorCode: null,
       lastErrorMessage: null,
     };
     const cfg = s.config;
     const isAuthed = Boolean(auth.authorized && token);
 
-    dom.plcModalSub.textContent = `MODE: ${s.mode} · STATE: ${s.commState}`;
+    dom.plcModalSub.textContent = `MODE: ${s.mode} · STATE: ${s.commState} · PLC-MASTER RO`;
     dom.plcPasscodeField.hidden = !auth.requiresPasscode;
     dom.plcAuthBadge.textContent = isAuthed
       ? `AUTHORIZED: ${auth.operator}`
@@ -248,11 +256,11 @@ export function createPlcGatewayClient(deps: PlcGatewayDeps): PlcGatewayClient {
     } else {
       dom.plcSafetyBanner.className = "plc-banner warn";
       dom.plcSafetyBanner.textContent =
-        "Safety Default: Application starts in Simulation Mode with no automatic PLC writes or socket connections. Authorize operator control and confirm target endpoints before connecting hardware.";
+        "PLC-Master Read-Only Architecture: TIA Portal is the sole process controller. Web SCADA starts disconnected with Quality BAD and never simulates or writes process commands.";
     }
 
-    dom.plcLastPollLabel.textContent = `Last Poll: ${formatTagTimestamp(diag.lastPollAt)}`;
-    dom.diagState.textContent = s.commState || "SIMULATION";
+    dom.plcLastPollLabel.textContent = `Last Poll: ${formatTagTimestamp(diag.lastPollAt)} · Valid: ${formatTagTimestamp(diag.lastValidProcessUpdate)}`;
+    dom.diagState.textContent = s.commState || "DISCONNECTED";
     if (dom.diagTransport) {
       dom.diagTransport.textContent = socketConnected ? "Socket.IO LIVE" : "HTTP Backup";
     }
@@ -432,7 +440,7 @@ export function createPlcGatewayClient(deps: PlcGatewayDeps): PlcGatewayClient {
     token = data.token;
     await fetchStatus();
     setBanner(
-      `Operator session authorized for ${data.auth.operator}. Hardware writes remain gated by safety interlocks.`,
+      `Operator session authorized for ${data.auth.operator}. Monitoring connection controls unlocked (DB1 tags remain Read-Only).`,
       "good",
     );
   }
@@ -443,7 +451,7 @@ export function createPlcGatewayClient(deps: PlcGatewayDeps): PlcGatewayClient {
     dom.plcPasscodeInput.value = "";
     await fetchStatus();
     setBanner(
-      "Operator authorization revoked and gateway reverted safely to Simulation Mode.",
+      "Operator authorization revoked and PLC monitoring link disconnected.",
       "warn",
     );
   }
@@ -464,35 +472,9 @@ export function createPlcGatewayClient(deps: PlcGatewayDeps): PlcGatewayClient {
 
   async function saveConfigAndMode(): Promise<void> {
     const cfg = collectConfigPayload();
-    const targetMode = dom.plcModeSelect.value;
     await request("/api/plc/config", { method: "POST", body: cfg });
-    if (targetMode === "REAL_PLC" && snapshot.mode !== "REAL_PLC") {
-      const ok = await openConfirmModal({
-        title: "Switch to Real PLC Mode",
-        sub: "Authoritative Hardware State Override",
-        body: "Switching to REAL_PLC disables simulated hydraulics. If PLC communication is offline or fails, all process tags will show Quality: BAD.",
-        tag: "GATEWAY.MODE",
-        value: `REAL_PLC (${cfg.protocol === "OPC_UA" ? cfg.opcuaEndpoint : `${cfg.host}:${cfg.port}`})`,
-      });
-      if (!ok) {
-        dom.plcModeSelect.value = snapshot.mode;
-        return;
-      }
-      const res = await request<{ status: PlcStatusSnapshot }>("/api/plc/mode", {
-        method: "POST",
-        body: { mode: "REAL_PLC", confirmed: true },
-      });
-      applySnapshot(res.status);
-    } else if (targetMode === "SIMULATION" && snapshot.mode !== "SIMULATION") {
-      const res = await request<{ status: PlcStatusSnapshot }>("/api/plc/mode", {
-        method: "POST",
-        body: { mode: "SIMULATION", confirmed: true },
-      });
-      applySnapshot(res.status);
-    } else {
-      await fetchStatus();
-    }
-    setBanner("PLC endpoint configuration saved.", "good");
+    await fetchStatus();
+    setBanner("PLC endpoint configuration saved (REAL_PLC Read-Only Monitor).", "good");
   }
 
   async function connect(): Promise<void> {
@@ -537,34 +519,18 @@ export function createPlcGatewayClient(deps: PlcGatewayDeps): PlcGatewayClient {
 
   async function writeTag(
     tag: string,
-    value: boolean | number | string,
-    confirmed = false,
+    _value: boolean | number | string,
+    _confirmed = false,
   ): Promise<boolean> {
     const schema = PLC_TAG_MAP.get(tag);
-    let finalConfirmed = Boolean(confirmed);
-    if (!finalConfirmed && schema?.requiresConfirmation) {
-      finalConfirmed = await openConfirmModal({
-        title: "Confirm PLC Write Command",
-        sub: `${schema.s7Addr} · ${schema.direction}`,
-        body: "You are commanding a real PLC DB1 write. Hardware safety interlocks (E-Stop, LSH-101, LSL-101) remain enforced.",
-        tag,
-        value: String(value),
-      });
-      if (!finalConfirmed) return false;
+    if (snapshot.plcMasterOnly || !schema?.writable) {
+      setBanner(
+        `Blocked: ${tag} is READ-ONLY. All control logic executes exclusively in Siemens TIA Portal.`,
+        "warn",
+      );
+      return false;
     }
-    const res = await request<{
-      status: PlcStatusSnapshot;
-      write: { rttMs: number; value: unknown };
-    }>("/api/plc/write", {
-      method: "POST",
-      body: { tag, value, confirmed: finalConfirmed },
-    });
-    applySnapshot(res.status);
-    setBanner(
-      `Write verified (${res.write.rttMs} ms): ${tag} = ${String(res.write.value)}`,
-      "good",
-    );
-    return true;
+    return false;
   }
 
   function openPlcModal(): void {

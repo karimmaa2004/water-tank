@@ -70,19 +70,25 @@ export async function pollOpcUaDriver(
   tags: Record<string, PlcTagRuntime>,
   isSuperseded: () => boolean,
 ): Promise<{ validTagCount: number; nowIso: string } | null> {
-  const nodesToRead = REAL_PLC_CORE_TAGS.map((tagName) => ({
-    nodeId: PLC_TAG_MAP.get(tagName)!.opcuaNodeId,
-    attributeId: AttributeIds.Value,
-  }));
+  const chunkSize = 50;
+  const dataValues = [];
+  for (let offset = 0; offset < REAL_PLC_CORE_TAGS.length; offset += chunkSize) {
+    const chunkTags = REAL_PLC_CORE_TAGS.slice(offset, offset + chunkSize);
+    const nodesToRead = chunkTags.map((tagName) => ({
+      nodeId: PLC_TAG_MAP.get(tagName)!.opcuaNodeId,
+      attributeId: AttributeIds.Value,
+    }));
 
-  const dataValues = await withTimeout(
-    session.read(nodesToRead, 0),
-    config.timeoutMs,
-    "TIMEOUT",
-    `OPC UA read timeout after ${config.timeoutMs} ms`,
-  );
+    const chunkValues = await withTimeout(
+      session.read(nodesToRead, 0),
+      config.timeoutMs,
+      "TIMEOUT",
+      `OPC UA read timeout after ${config.timeoutMs} ms`,
+    );
 
-  if (isSuperseded()) return null;
+    if (isSuperseded()) return null;
+    dataValues.push(...chunkValues);
+  }
 
   const nowIso = new Date().toISOString();
   let validTagCount = 0;
@@ -135,9 +141,11 @@ export async function writeOpcUaDriver(
       ? DataType.Boolean
       : spec.type === "INT"
         ? DataType.Int16
-        : spec.type === "REAL"
-          ? DataType.Float
-          : DataType.String;
+        : spec.type === "DINT"
+          ? DataType.Int32
+          : spec.type === "REAL"
+            ? DataType.Float
+            : DataType.String;
 
   const results = await withTimeout(
     session.write([

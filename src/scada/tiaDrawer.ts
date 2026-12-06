@@ -50,7 +50,11 @@ export function createTiaDrawerController(
     tiaEditInputs.clear();
 
     tagSchema.forEach((schema) => {
-      if (sim.activeTagFilter !== "ALL" && schema.group !== sim.activeTagFilter) {
+      if (
+        sim.activeTagFilter !== "ALL" &&
+        schema.category !== sim.activeTagFilter &&
+        schema.group !== sim.activeTagFilter
+      ) {
         return;
       }
 
@@ -181,7 +185,7 @@ export function createTiaDrawerController(
       } else {
         const roSpan = document.createElement("span");
         roSpan.className = "tia-s7-addr";
-        roSpan.textContent = "READ-ONLY";
+        roSpan.textContent = `${schema.category.slice(0, 1)} · READ-ONLY`;
         tdEdit.appendChild(roSpan);
       }
 
